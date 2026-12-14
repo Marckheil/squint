@@ -1,0 +1,40 @@
+# Every hyperparameter, seed, path and severity value lives here.
+seed: 42
+
+paths:
+  data_root: data            # torchvision downloads GTSRB here (gitignored)
+  cache: data/cache          # resized 48x48 uint8 arrays (decision 20)
+  results: results
+  figures: results/figures
+  checkpoints: results/checkpoints
+
+data:
+  image_size: 48
+  val_track_fraction: 0.2    # decision 2
+
+train:
+  epochs: 25                 # decision 9
+  batch_size: 128            # decision 8
+  lr: 0.001                  # decision 8
+  dropout: 0.5
+  num_workers: 0
+
+augment:
+  # Base augmentation, both models (decision 5)
+  rotate_deg: 10
+  translate: 0.1
+  scale: [0.9, 1.1]
+  # Targeted augmentation, augmented model only (decisions 12, 13, 22)
+  corrupt_prob: 0.5
+  corruptions: []            # set at Stage 4 from validation results, never from test
+
+# Severity 1..5 parameter values on 48x48 images in [0,1] (decision 10, spec section 5)
+corruptions:
+  blur: [0.5, 1.0, 1.5, 2.0, 3.0]          # gaussian sigma, kernel = 2*ceil(3*sigma)+1
+  darkness: [0.7, 0.5, 0.35, 0.2, 0.1]     # pixel multiplier
+  noise: [0.02, 0.05, 0.10, 0.15, 0.20]    # gaussian std, then clamp to [0,1]
+  occlusion: [0.05, 0.10, 0.15, 0.25, 0.35] # area fraction of a gray (0.5) square
+
+bootstrap:
+  n_resamples: 1000          # decision 14
+  seed: 0
