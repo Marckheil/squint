@@ -51,7 +51,11 @@ def main():
     parser.add_argument("--baseline", default="baseline_seed42")
     parser.add_argument("--augmented", default="augmented_seed42")
     parser.add_argument("--pred-tag", default=None, help="suffix of the predictions file")
+    parser.add_argument("--seed-summary", nargs="+", type=int, default=None,
+                        help="combine existing per-seed bootstrap tables, e.g. 42 43 44")
     args = parser.parse_args()
+    if args.seed_summary:
+        return seed_summary(load_config(args.config), args.split, args.seed_summary)
     cfg = load_config(args.config)
     results = Path(cfg["paths"]["results"])
     tag = f"{args.baseline}_{args.augmented}"  # outputs are named by the model pair
@@ -99,6 +103,28 @@ def main():
                   f, indent=2)
     pd.set_option("display.width", 200)
     print(table.round(4).to_string(index=False))
+
+
+def seed_summary(cfg, split, seeds):
+    """Mean, min and max of the difference across seeds, next to the mean CI half-width."""
+    from pathlib import Path
+
+    import pandas as pd
+    results = Path(cfg["paths"]["results"])
+    tables = [pd.read_csv(results / f"{split}_bootstrap_baseline_seed{s}_augmented_seed{s}.csv")
+              for s in seeds]
+    allt = pd.concat(tables)
+    allt["ci_halfwidth"] = (allt["ci_high"] - allt["ci_low"]) / 2
+    g = allt.groupby("condition", sort=False)
+    out = pd.DataFrame({
+        "baseline_mean": g["baseline_acc"].mean(), "augmented_mean": g["augmented_acc"].mean(),
+        "diff_mean": g["diff"].mean(), "diff_min": g["diff"].min(), "diff_max": g["diff"].max(),
+        "ci_halfwidth_mean": g["ci_halfwidth"].mean(),
+        "verdict_all_seeds": g["verdict"].agg(
+            lambda v: v.iloc[0] if v.nunique() == 1 else "mixed: " + "/".join(v)),
+    }).reset_index()
+    out.to_csv(results / f"{split}_seed_summary.csv", index=False)
+    print(out.round(4).to_string(index=False))
 
 
 if __name__ == "__main__":

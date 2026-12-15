@@ -1,0 +1,148 @@
+clean     0  baseline_seed42=0.9450  augmented_seed42=0.8789  baseline_seed43=0.9376  augmented_seed43=0.8872  baseline_seed44=0.9347  augmented_seed44=0.8801
+blur      1  baseline_seed42=0.9401  augmented_seed42=0.8728  baseline_seed43=0.9337  augmented_seed43=0.8804  baseline_seed44=0.9294  augmented_seed44=0.8732
+blur      2  baseline_seed42=0.9108  augmented_seed42=0.8411  baseline_seed43=0.9017  augmented_seed43=0.8398  baseline_seed44=0.8968  augmented_seed44=0.8408
+blur      3  baseline_seed42=0.8270  augmented_seed42=0.7656  baseline_seed43=0.8105  augmented_seed43=0.7584  baseline_seed44=0.8078  augmented_seed44=0.7715
+blur      4  baseline_seed42=0.6842  augmented_seed42=0.6656  baseline_seed43=0.6743  augmented_seed43=0.6593  baseline_seed44=0.6658  augmented_seed44=0.6822
+blur      5  baseline_seed42=0.4486  augmented_seed42=0.4883  baseline_seed43=0.4493  augmented_seed43=0.4840  baseline_seed44=0.4527  augmented_seed44=0.5121
+darkness  1  baseline_seed42=0.9252  augmented_seed42=0.8693  baseline_seed43=0.9184  augmented_seed43=0.8732  baseline_seed44=0.9105  augmented_seed44=0.8626
+darkness  2  baseline_seed42=0.8737  augmented_seed42=0.8090  baseline_seed43=0.8739  augmented_seed43=0.8154  baseline_seed44=0.8625  augmented_seed44=0.7990
+darkness  3  baseline_seed42=0.7823  augmented_seed42=0.7150  baseline_seed43=0.7822  augmented_seed43=0.7127  baseline_seed44=0.7731  augmented_seed44=0.6808
+darkness  4  baseline_seed42=0.5717  augmented_seed42=0.5025  baseline_seed43=0.5733  augmented_seed43=0.5152  baseline_seed44=0.5650  augmented_seed44=0.4763
+darkness  5  baseline_seed42=0.3046  augmented_seed42=0.2454  baseline_seed43=0.2865  augmented_seed43=0.2397  baseline_seed44=0.3016  augmented_seed44=0.2217
+noise     1  baseline_seed42=0.8606  augmented_seed42=0.8740  baseline_seed43=0.8863  augmented_seed43=0.8816  baseline_seed44=0.8733  augmented_seed44=0.8747
+noise     2  baseline_seed42=0.6311  augmented_seed42=0.8539  baseline_seed43=0.6762  augmented_seed43=0.8613  baseline_seed44=0.6168  augmented_seed44=0.8541
+noise     3  baseline_seed42=0.3811  augmented_seed42=0.8093  baseline_seed43=0.4136  augmented_seed43=0.8195  baseline_seed44=0.3437  augmented_seed44=0.8051
+noise     4  baseline_seed42=0.2421  augmented_seed42=0.7514  baseline_seed43=0.2617  augmented_seed43=0.7652  baseline_seed44=0.2185  augmented_seed44=0.7478
+noise     5  baseline_seed42=0.1658  augmented_seed42=0.6914  baseline_seed43=0.1740  augmented_seed43=0.7060  baseline_seed44=0.1397  augmented_seed44=0.6947
+occlusion 1  baseline_seed42=0.8881  augmented_seed42=0.8446  baseline_seed43=0.8842  augmented_seed43=0.8524  baseline_seed44=0.8799  augmented_seed44=0.8438
+occlusion 2  baseline_seed42=0.8054  augmented_seed42=0.8048  baseline_seed43=0.8007  augmented_seed43=0.8107  baseline_seed44=0.8002  augmented_seed44=0.8075
+occlusion 3  baseline_seed42=0.6509  augmented_seed42=0.7369  baseline_seed43=0.6452  augmented_seed43=0.7359  baseline_seed44=0.6496  augmented_seed44=0.7325
+occlusion 4  baseline_seed42=0.3762  augmented_seed42=0.6017  baseline_seed43=0.3610  augmented_seed43=0.6029  baseline_seed44=0.3750  augmented_seed44=0.5988
+occlusion 5  baseline_seed42=0.1875  augmented_seed42=0.4726  baseline_seed43=0.1741  augmented_seed43=0.4627  baseline_seed44=0.1876  augmented_seed44=0.4667
+           model corruption  severity  accuracy  macro_f1
+ baseline_seed42      clean         0  0.944972  0.921794
+augmented_seed42      clean         0  0.878860  0.808834
+ baseline_seed43      clean         0  0.937609  0.900115
+augmented_seed43      clean         0  0.887173  0.823587
+ baseline_seed44      clean         0  0.934679  0.896739
+augmented_seed44      clean         0  0.880127  0.804714
+ baseline_seed42       blur         1  0.940143  0.913618
+augmented_seed42       blur         1  0.872842  0.799721
+ baseline_seed43       blur         1  0.933729  0.895469
+augmented_seed43       blur         1  0.880364  0.816506
+ baseline_seed44       blur         1  0.929375  0.887901
+augmented_seed44       blur         1  0.873159  0.794143
+ baseline_seed42       blur         2  0.910768  0.875502
+augmented_seed42       blur         2  0.841093  0.758422
+ baseline_seed43       blur         2  0.901663  0.850759
+augmented_seed43       blur         2  0.839826  0.758092
+ baseline_seed44       blur         2  0.896833  0.845654
+augmented_seed44       blur         2  0.840776  0.761472
+ baseline_seed42       blur         3  0.826999  0.764758
+augmented_seed42       blur         3  0.765558  0.682148
+ baseline_seed43       blur         3  0.810530  0.737781
+augmented_seed43       blur         3  0.758353  0.675190
+ baseline_seed44       blur         3  0.807759  0.742354
+augmented_seed44       blur         3  0.771496  0.684369
+ baseline_seed42       blur         4  0.684244  0.619789
+augmented_seed42       blur         4  0.665558  0.577516
+ baseline_seed43       blur         4  0.674347  0.611389
+augmented_seed43       blur         4  0.659303  0.577165
+ baseline_seed44       blur         4  0.665796  0.607020
+augmented_seed44       blur         4  0.682185  0.592110
+ baseline_seed42       blur         5  0.448614  0.369015
+augmented_seed42       blur         5  0.488282  0.377278
+ baseline_seed43       blur         5  0.449327  0.388901
+augmented_seed43       blur         5  0.484006  0.381861
+ baseline_seed44       blur         5  0.452652  0.386168
+augmented_seed44       blur         5  0.512114  0.390343
+ baseline_seed42   darkness         1  0.925178  0.897193
+augmented_seed42   darkness         1  0.869279  0.807085
+ baseline_seed43   darkness         1  0.918448  0.871544
+augmented_seed43   darkness         1  0.873238  0.801700
+ baseline_seed44   darkness         1  0.910451  0.861294
+augmented_seed44   darkness         1  0.862629  0.788863
+ baseline_seed42   darkness         2  0.873713  0.831704
+augmented_seed42   darkness         2  0.809026  0.749685
+ baseline_seed43   darkness         2  0.873872  0.822455
+augmented_seed43   darkness         2  0.815439  0.745436
+ baseline_seed44   darkness         2  0.862549  0.812668
+augmented_seed44   darkness         2  0.798971  0.737007
+ baseline_seed42   darkness         3  0.782264  0.743085
+augmented_seed42   darkness         3  0.715044  0.669351
+ baseline_seed43   darkness         3  0.782185  0.732237
+augmented_seed43   darkness         3  0.712668  0.655614
+ baseline_seed44   darkness         3  0.773080  0.732905
+augmented_seed44   darkness         3  0.680760  0.639268
+ baseline_seed42   darkness         4  0.571655  0.564050
+augmented_seed42   darkness         4  0.502454  0.480756
+ baseline_seed43   darkness         4  0.573317  0.561158
+augmented_seed43   darkness         4  0.515202  0.480990
+ baseline_seed44   darkness         4  0.565004  0.547648
+augmented_seed44   darkness         4  0.476326  0.451727
+ baseline_seed42   darkness         5  0.304592  0.286657
+augmented_seed42   darkness         5  0.245368  0.196351
+ baseline_seed43   darkness         5  0.286461  0.249898
+augmented_seed43   darkness         5  0.239667  0.192831
+ baseline_seed44   darkness         5  0.301584  0.264128
+augmented_seed44   darkness         5  0.221694  0.183181
+ baseline_seed42      noise         1  0.860649  0.836911
+augmented_seed42      noise         1  0.873951  0.803114
+ baseline_seed43      noise         1  0.886302  0.845414
+augmented_seed43      noise         1  0.881631  0.816695
+ baseline_seed44      noise         1  0.873317  0.831358
+augmented_seed44      noise         1  0.874743  0.796054
+ baseline_seed42      noise         2  0.631116  0.620601
+augmented_seed42      noise         2  0.853919  0.783524
+ baseline_seed43      noise         2  0.676168  0.654575
+augmented_seed43      noise         2  0.861283  0.799093
+ baseline_seed44      noise         2  0.616785  0.591905
+augmented_seed44      noise         2  0.854078  0.776606
+ baseline_seed42      noise         3  0.381077  0.344515
+augmented_seed42      noise         3  0.809264  0.748555
+ baseline_seed43      noise         3  0.413618  0.372017
+augmented_seed43      noise         3  0.819477  0.763452
+ baseline_seed44      noise         3  0.343705  0.299537
+augmented_seed44      noise         3  0.805146  0.744057
+ baseline_seed42      noise         4  0.242122  0.174531
+augmented_seed42      noise         4  0.751386  0.703728
+ baseline_seed43      noise         4  0.261679  0.219906
+augmented_seed43      noise         4  0.765162  0.720536
+ baseline_seed44      noise         4  0.218527  0.171910
+augmented_seed44      noise         4  0.747823  0.701428
+ baseline_seed42      noise         5  0.165796  0.097644
+augmented_seed42      noise         5  0.691370  0.643815
+ baseline_seed43      noise         5  0.174030  0.124237
+augmented_seed43      noise         5  0.706017  0.658675
+ baseline_seed44      noise         5  0.139747  0.079466
+augmented_seed44      noise         5  0.694695  0.651354
+ baseline_seed42  occlusion         1  0.888124  0.859814
+augmented_seed42  occlusion         1  0.844576  0.772151
+ baseline_seed43  occlusion         1  0.884244  0.843179
+augmented_seed43  occlusion         1  0.852415  0.781998
+ baseline_seed44  occlusion         1  0.879889  0.835608
+augmented_seed44  occlusion         1  0.843785  0.761169
+ baseline_seed42  occlusion         2  0.805384  0.772003
+augmented_seed42  occlusion         2  0.804751  0.731664
+ baseline_seed43  occlusion         2  0.800713  0.747692
+augmented_seed43  occlusion         2  0.810689  0.737246
+ baseline_seed44  occlusion         2  0.800238  0.751718
+augmented_seed44  occlusion         2  0.807522  0.727640
+ baseline_seed42  occlusion         3  0.650911  0.627033
+augmented_seed42  occlusion         3  0.736896  0.663275
+ baseline_seed43  occlusion         3  0.645210  0.619422
+augmented_seed43  occlusion         3  0.735867  0.654736
+ baseline_seed44  occlusion         3  0.649644  0.612802
+augmented_seed44  occlusion         3  0.732462  0.646073
+ baseline_seed42  occlusion         4  0.376247  0.382398
+augmented_seed42  occlusion         4  0.601663  0.534712
+ baseline_seed43  occlusion         4  0.361045  0.364139
+augmented_seed43  occlusion         4  0.602850  0.524006
+ baseline_seed44  occlusion         4  0.374980  0.368764
+augmented_seed44  occlusion         4  0.598812  0.516532
+ baseline_seed42  occlusion         5  0.187490  0.166988
+augmented_seed42  occlusion         5  0.472605  0.397303
+ baseline_seed43  occlusion         5  0.174109  0.148075
+augmented_seed43  occlusion         5  0.462708  0.375689
+ baseline_seed44  occlusion         5  0.187648  0.159065
+augmented_seed44  occlusion         5  0.466667  0.384367

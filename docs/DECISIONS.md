@@ -11,26 +11,27 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 | 3 | 1 | Input size | 48x48 RGB | not tested |
 | 4 | 1 | Normalization | train-split mean/std | done |
 | 5 | 2 | Base augmentation | RandomAffine | not tested alone |
-| 6 | 2 | Class imbalance | plain CE, report macro-F1 | pending |
+| 6 | 2 | Class imbalance | plain CE, report macro-F1 | done |
 | 7 | 2 | Model | 3-block CNN, 291,659 params | done |
 | 8 | 2 | Optimizer | Adam 1e-3, batch 128 | done |
 | 9 | 2 | Schedule, stopping | 25 epochs, cosine, best clean val | done |
 | 10 | 3 | Corruptions | blur, darkness, noise, occlusion | done |
 | 11 | 3 | Where corruptions apply | [0,1] tensor after resize, 8-bit round, before normalize | done |
 | 12 | 4 | What to fix | 2 largest mean drops on val | done: noise, occlusion |
-| 13 | 5 | Fix | p=0.5, one of the 2 chosen corruptions | done (val); test pending |
-| 14 | 6 | Statistics | paired bootstrap, 1,000 resamples | pending |
-| 15 | 2 | Seeds | 42 required; 43, 44 if a run < 10 min | partly done |
-| 16 | 6 | Test set use | once, at Stage 6 | pending |
+| 13 | 5 | Fix | p=0.5, one of the 2 chosen corruptions | done |
+| 14 | 6 | Statistics | paired bootstrap, 1,000 resamples | done |
+| 15 | 2 | Seeds | 42 required; 43, 44 if a run < 10 min | done: 3 seeds |
+| 16 | 6 | Test set use | once, at Stage 6 | done (see 26) |
 | 17 | 0 | Compute | cuda, then mps, then cpu | done |
 | 18 | 0 | Scope cuts | no notebook, no hyperparameter search | done |
 | 19 | 0 | Python version | 3.12 | done |
 | 20 | 1 | Preprocessing | resize once, cache uint8 arrays | done |
 | 21 | 3 | Corrupted eval sets | deterministic per-image seeds, same tensor for both models | done |
 | 22 | 5 | Training corruption strength | continuous uniform over the severity 1-5 range | done (val) |
-| 23 | 6 | Bootstrap unit for "mean over severities" | per-image mean over 5 severities, then resample images | pending |
-| 24 | 6 | Multiple comparisons | verdicts only on the 3 headline metrics | pending |
+| 23 | 6 | Bootstrap unit for "mean over severities" | per-image mean over 5 severities, then resample images | done |
+| 24 | 6 | Multiple comparisons | verdicts only on the 3 headline metrics | done |
 | 25 | 2 | Stage 2 gate below 95% | debug, then label smoothing 0.1 for both models | done |
+| 26 | 6 | Test evaluation crashed (out of memory) | chunk corruption generation, rerun identically | done |
 
 ---
 
@@ -74,7 +75,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** plain cross-entropy; report macro-F1 and per-class recall.
 - **Why:** simplest; the metrics expose weak classes.
 - **Rejected:** weighted loss, oversampling.
-- **Result:** imbalance confirmed: 120 to 1,200 training images per class, a 10x ratio (`results/class_counts.csv`). Effect on metrics pending.
+- **Result:** imbalance confirmed: 120 to 1,200 training images per class, a 10x ratio (`results/class_counts.csv`). Clean test, seed 42: baseline accuracy 94.50% vs macro-F1 0.922; augmented 87.89% vs 0.809 (`results/test_accuracy_all_seeds.csv`). Macro-F1 sits below accuracy for both and the gap widens for the augmented model, so per-class errors are uneven and weighted toward some classes. Weighted loss was not run.
 
 ### 7. Model
 - **Stage:** 2
@@ -123,28 +124,29 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** with p=0.5, apply one of the 2 chosen corruptions at a random strength.
 - **Why:** half of training stays clean; the 2 untargeted corruptions stay unseen, to check transfer.
 - **Rejected:** corrupting every image; training on all 4 corruptions.
-- **Result (validation, seed 42; test pending):** `augmented_seed42` best clean val accuracy **88.8%** (epoch 24) vs 95.6% for the baseline: **-6.8 points clean**. Mean val accuracy over severities 1-5: noise 47.5% -> 80.7% (**+33.1**), occlusion 59.8% -> 69.6% (**+9.7**); unseen corruptions got worse: darkness 73.6% -> 65.3% (-8.3), blur 78.2% -> 74.4% (-3.8). At the extremes: noise 5 16.7% -> 71.0%, occlusion 5 18.9% -> 47.0% (`results/val_accuracy_baseline_seed42_augmented_seed42.csv`). Final train accuracy (half the images corrupted) only 91.4% vs 99.5%, and val accuracy was nearly flat over the last 5 epochs (88.5-88.8%) (`results/augmented_seed42_history.csv`): the small model trades clean accuracy for robustness rather than being clearly undertrained. Likely contributor (hypothesis, not tested): BatchNorm running statistics are averaged over clean and heavily corrupted batches. Decision after seeing val: keep the fix exactly as designed (no second tuning round); train seeds 43 and 44 for both models before the test evaluation (decision 15).
+- **Result (validation, seed 42):** `augmented_seed42` best clean val accuracy **88.8%** (epoch 24) vs 95.6% for the baseline: **-6.8 points clean**. Mean val accuracy over severities 1-5: noise 47.5% -> 80.7% (**+33.1**), occlusion 59.8% -> 69.6% (**+9.7**); unseen corruptions got worse: darkness 73.6% -> 65.3% (-8.3), blur 78.2% -> 74.4% (-3.8). At the extremes: noise 5 16.7% -> 71.0%, occlusion 5 18.9% -> 47.0% (`results/val_accuracy_baseline_seed42_augmented_seed42.csv`). Final train accuracy (half the images corrupted) only 91.4% vs 99.5%, and val accuracy was nearly flat over the last 5 epochs (88.5-88.8%) (`results/augmented_seed42_history.csv`): the small model trades clean accuracy for robustness rather than being clearly undertrained. Likely contributor (hypothesis, not tested): BatchNorm running statistics are averaged over clean and heavily corrupted batches. Decision after seeing val: keep the fix exactly as designed (no second tuning round); train seeds 43 and 44 for both models before the test evaluation (decision 15).
+- **Result (test, all 3 seeds):** headline verdicts identical on every seed. Clean: **loss**, -5.7 points on average (seed range -5.0 to -6.6). Noise mean sev 1-5: **gain**, +34.0 (+32.4 to +35.7). Occlusion mean sev 1-5: **gain**, +11.4 (+11.1 to +12.0). Seed 42: clean 94.50% -> 87.89% (-6.61, CI [-7.09, -6.13]); noise mean 45.62% -> 79.60% (+33.98, CI [+33.40, +34.60]); occlusion mean 58.16% -> 69.21% (+11.05, CI [+10.62, +11.50]). Unseen corruptions (exploratory): darkness -6.4 points on average, blur -2.7. Clean macro-F1 dropped more than accuracy (seed 42: 0.922 -> 0.809), so the clean cost falls harder on some classes. Sources: `results/test_bootstrap_baseline_seed4{2,3,4}_augmented_seed4{2,3,4}.csv`, `results/test_seed_summary.csv`, `results/test_accuracy_all_seeds.csv`.
 
 ### 14. Statistics
 - **Stage:** 6
 - **Choice:** paired bootstrap, 1,000 resamples, 95% CI on (augmented minus baseline).
 - **Why:** both models see the same images, so test the difference directly.
 - **Rejected:** checking whether two separate CIs overlap.
-- **Result:** pending. Sanity test: a model against itself gives exactly 0 (`tests/test_sanity.py`).
+- **Result:** sanity test passes (a model against itself gives exactly 0). On test, the 95% CI half-width of a headline difference is about 0.3-0.6 points, while the same difference varies by up to 1.6 points across seeds (clean: -5.0 to -6.6) (`results/test_seed_summary.csv`). So the bootstrap captures test-sampling noise but understates total uncertainty; training randomness and correlated test frames (decision 25) are not in it. The headline verdicts do not depend on this: every gain/loss is far from 0 on every seed.
 
 ### 15. Seeds
 - **Stage:** 2
 - **Choice:** seed 42 required; 43 and 44 only if a run takes under 10 minutes; extra seeds run for **both** models.
 - **Why:** the bootstrap covers test-sampling noise, not training randomness.
 - **Rejected:** always 3 seeds.
-- **Result:** 1-epoch smoke test took 14.7 s on mps, so 25 epochs is about 6 min, under 10 min: extra seeds are allowed if time permits. Seeding is reproducible: the full run's epoch 1 matched the smoke test's epoch 1 exactly (train loss 2.0271, val acc 0.6155, `results/baseline_seed42_log.txt`).
+- **Result:** all 3 seeds run for both models (each run about 4-5 min). Best clean val accuracy: baseline 95.6 / 94.9 / 95.5%, augmented 88.8 / 88.9 / 88.9% (seeds 42 / 43 / 44, `results/*_train_summary.json`). The 95% val gate of Stage 2 was checked on seed 42 only; seed 43 lands at 94.9%. 1-epoch smoke test took 14.7 s on mps, so 25 epochs is about 6 min, under 10 min: extra seeds are allowed if time permits. Seeding is reproducible: the full run's epoch 1 matched the smoke test's epoch 1 exactly (train loss 2.0271, val acc 0.6155, `results/baseline_seed42_log.txt`).
 
 ### 16. Test set use
 - **Stage:** 6
 - **Choice:** evaluate on test once, at Stage 6, for both frozen models.
 - **Why:** no tuning on test.
 - **Rejected:** test evaluation during Stage 3.
-- **Result:** pending.
+- **Result:** all 6 models were frozen and committed (commit `c6523f9`, "Freeze all models before test evaluation") before test was touched. Test was evaluated in one run with `--final` (`results/test_eval_log.txt`); see decision 26 for one crash and identical rerun. No choice was made after seeing test numbers.
 
 ### 17. Compute
 - **Stage:** 0
@@ -192,20 +194,20 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** for "mean accuracy over severities 1-5", each test image gets one score (fraction of its 5 corrupted versions classified correctly). Then resample images.
 - **Why:** the image stays the unit, so the comparison stays paired and the 5 versions of one image are not treated as independent.
 - **Rejected:** resampling (image, severity) pairs independently.
-- **Result:** pending.
+- **Result:** implemented in `src/stats.py` (`main`). Noise mean CI half-width on test is about 0.6 points with 12,630 images (`results/test_seed_summary.csv`). The independent-pairs alternative was not run.
 
 ### 24. Multiple comparisons (new)
 - **Stage:** 6
 - **Choice:** gain/loss verdicts only on the 3 headline metrics fixed in advance; the other 18 conditions are reported as exploratory.
 - **Why:** with 21 intervals at 95%, about 1 can look significant by chance.
 - **Rejected:** Bonferroni or other corrections (more machinery than needed when claims are limited to 3 pre-chosen metrics).
-- **Result:** pending.
+- **Result:** verdicts are stated only for clean, noise mean and occlusion mean; all other rows are labeled `exploratory` in `results/test_bootstrap_*.csv`. Three exploratory rows flipped between seeds (blur 4, noise 1, occlusion 2), all with differences under 2 points, which is the kind of row this rule protects against (`results/test_seed_summary.csv`).
 
 ### 25. Stage 2 gate below 95%: debug, then label smoothing (new)
 - **Stage:** 2
 - **Choice:** the first baseline reached 94.0% best clean val accuracy, under the spec's 95% gate. After debugging found no bug, the user chose to try to raise accuracy with a fixed budget of at most 3 tries, selected on clean val only, applied to both models. Adopted: **cross-entropy with label smoothing 0.1** (`configs/default.yaml`, `train.label_smoothing`).
 - **Why:**
-  - Debugging: 317 val errors, about a third from just 4 val tracks (4 physical signs): one covered in stickers, one very dark, one overexposed, one washed out (`results/figures/val_hardest_tracks.png`). The train/val gap (99.2% vs 94.0%) pointed to overfitting, so the tries were standard regularizers.
+  - Debugging: 317 val errors, about a third from just 4 val tracks (4 physical signs): one covered in stickers, one very dark, one overexposed, one washed out (original model; seen in a one-off plot that was later replaced by `results/figures/val_hardest_tracks_baseline_seed42.png`, which shows the adopted baseline's 4 hardest tracks: a color-shifted roundabout sign, a dark snow-warning sign, the same sticker-covered sign 34_00002, and a very dark priority-road sign). The train/val gap (99.2% vs 94.0%) pointed to overfitting, so the tries were standard regularizers.
   - Label smoothing trains toward 0.9 on the true class instead of 1.0, which discourages overconfident logits.
 - **Rejected:**
   - AdamW weight decay 0.05 (try A): 94.15%, +0.15 points, track-level paired bootstrap CI [-0.87, +1.00], no detectable difference.
@@ -213,3 +215,10 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
   - Per-image brightness/contrast normalization: would undo the darkness corruption and confound the experiment.
   - Architecture changes: would break the explainable 291,659-parameter design.
 - **Result:** try B reached **95.64%** best clean val accuracy (epoch 24), +1.65 points over the original. Paired bootstrap CI: [+1.08, +2.22] resampling images, **[+0.02, +3.39] resampling the 176 val tracks** (`results/tuning/tuning_summary.json`). Caveats: (1) picking the best of 2 tries on val makes 95.64% slightly optimistic; test stays untouched. (2) The track-level CI is 3x wider than the image-level one, because frames within a track are near-duplicates; this is the same reason test CIs will be too narrow (test images have no track ids). (3) A first attempt at A/B passed no setting due to a shell quoting bug; both reproduced the original baseline exactly (confirming determinism) and were discarded.
+
+### 26. Test evaluation crashed once: chunk and rerun (new)
+- **Stage:** 6
+- **Choice:** the first test run was killed by the OS partway (after printing clean and blur 1-4 accuracies). Cause: blurring all 12,630 test images in one tensor on an 8 GB laptop. Fix: `corrupt_set` now processes 1,024 images at a time. Then the identical command was rerun.
+- **Why:** memory only; the corrupted images are unchanged. Verified: the chunked version reproduces the saved val predictions exactly for blur 5, noise 3 and occlusion 4, and the rerun's clean test accuracies match the killed run's printout for all 6 models (`results/test_eval_attempt1_killed_log.txt` vs `results/test_eval_log.txt`).
+- **Rejected:** treating the partial run as final (incomplete); changing anything else.
+- **Result:** no model, setting or choice changed between the two runs; models were already frozen in commit `c6523f9`.

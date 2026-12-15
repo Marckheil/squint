@@ -1,0 +1,5 @@
+clean     0  baseline_seed42=0.9450  augmented_seed42=0.8789  baseline_seed43=0.9376  augmented_seed43=0.8872  baseline_seed44=0.9347  augmented_seed44=0.8801
+blur      1  baseline_seed42=0.9401  augmented_seed42=0.8728  baseline_seed43=0.9337  augmented_seed43=0.8804  baseline_seed44=0.9294  augmented_seed44=0.8732
+blur      2  baseline_seed42=0.9108  augmented_seed42=0.8411  baseline_seed43=0.9017  augmented_seed43=0.8398  baseline_seed44=0.8968  augmented_seed44=0.8408
+blur      3  baseline_seed42=0.8270  augmented_seed42=0.7656  baseline_seed43=0.8105  augmented_seed43=0.7584  baseline_seed44=0.8078  augmented_seed44=0.7715
+blur      4  baseline_seed42=0.6842  augmented_seed42=0.6656  baseline_seed43=0.6743  augmented_seed43=0.6593  baseline_seed44=0.6658  augmented_seed44=0.6822

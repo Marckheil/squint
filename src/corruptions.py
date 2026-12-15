@@ -65,15 +65,19 @@ def corrupt_set(images_chw_uint8, name, severity, severity_table):
     result is identical every time and for every model. Returns uint8 (N,3,H,W).
     """
     value = severity_table[name][severity - 1]
-    x = images_chw_uint8.float() / 255.0
-    if name in ("blur", "darkness"):  # deterministic: do the whole set at once
-        out = apply(x, name, value)
-    else:
-        out = torch.empty_like(x)
-        for i in range(len(x)):
-            g = torch.Generator().manual_seed(image_seed(name, severity, i))
-            out[i] = apply(x[i], name, value, generator=g)
-    return (round_to_8bit(out) * 255).round().to(torch.uint8)
+    out = torch.empty_like(images_chw_uint8)
+    chunk = 1024  # bounded memory: a full-set blur at once was killed on an 8 GB laptop
+    for start in range(0, len(images_chw_uint8), chunk):
+        x = images_chw_uint8[start:start + chunk].float() / 255.0
+        if name in ("blur", "darkness"):  # deterministic: no generator needed
+            y = apply(x, name, value)
+        else:
+            y = torch.empty_like(x)
+            for j in range(len(x)):
+                g = torch.Generator().manual_seed(image_seed(name, severity, start + j))
+                y[j] = apply(x[j], name, value, generator=g)
+        out[start:start + chunk] = (round_to_8bit(y) * 255).round().to(torch.uint8)
+    return out
 
 
 # ---------------------------------------------------------------- training

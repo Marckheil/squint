@@ -1,0 +1,26 @@
+            condition     kind  headline  baseline_acc  augmented_acc    diff  ci_low  ci_high                               verdict
+                clean    clean      True        0.9450         0.8789 -0.0661 -0.0709  -0.0613                                  loss
+     blur mean sev1-5   unseen     False        0.7622         0.7267 -0.0355 -0.0389  -0.0319                     exploratory: loss
+ darkness mean sev1-5   unseen     False        0.6915         0.6282 -0.0632 -0.0658  -0.0605                     exploratory: loss
+    noise mean sev1-5 targeted      True        0.4562         0.7960  0.3398  0.3340   0.3460                                  gain
+occlusion mean sev1-5 targeted      True        0.5816         0.6921  0.1105  0.1062   0.1150                                  gain
+               blur 1   unseen     False        0.9401         0.8728 -0.0673 -0.0721  -0.0625                     exploratory: loss
+               blur 2   unseen     False        0.9108         0.8411 -0.0697 -0.0745  -0.0644                     exploratory: loss
+               blur 3   unseen     False        0.8270         0.7656 -0.0614 -0.0672  -0.0555                     exploratory: loss
+               blur 4   unseen     False        0.6842         0.6656 -0.0187 -0.0253  -0.0123                     exploratory: loss
+               blur 5   unseen     False        0.4486         0.4883  0.0397  0.0326   0.0465                     exploratory: gain
+           darkness 1   unseen     False        0.9252         0.8693 -0.0559 -0.0608  -0.0515                     exploratory: loss
+           darkness 2   unseen     False        0.8737         0.8090 -0.0647 -0.0700  -0.0588                     exploratory: loss
+           darkness 3   unseen     False        0.7823         0.7150 -0.0672 -0.0729  -0.0617                     exploratory: loss
+           darkness 4   unseen     False        0.5717         0.5025 -0.0692 -0.0750  -0.0639                     exploratory: loss
+           darkness 5   unseen     False        0.3046         0.2454 -0.0592 -0.0640  -0.0538                     exploratory: loss
+              noise 1 targeted     False        0.8606         0.8740  0.0133  0.0074   0.0192                     exploratory: gain
+              noise 2 targeted     False        0.6311         0.8539  0.2228  0.2139   0.2319                     exploratory: gain
+              noise 3 targeted     False        0.3811         0.8093  0.4282  0.4181   0.4378                     exploratory: gain
+              noise 4 targeted     False        0.2421         0.7514  0.5093  0.5000   0.5185                     exploratory: gain
+              noise 5 targeted     False        0.1658         0.6914  0.5256  0.5157   0.5342                     exploratory: gain
+          occlusion 1 targeted     False        0.8881         0.8446 -0.0435 -0.0489  -0.0378                     exploratory: loss
+          occlusion 2 targeted     False        0.8054         0.8048 -0.0006 -0.0073   0.0065 exploratory: no detectable difference
+          occlusion 3 targeted     False        0.6509         0.7369  0.0860  0.0782   0.0941                     exploratory: gain
+          occlusion 4 targeted     False        0.3762         0.6017  0.2254  0.2166   0.2345                     exploratory: gain
+          occlusion 5 targeted     False        0.1875         0.4726  0.2851  0.2766   0.2933                     exploratory: gain

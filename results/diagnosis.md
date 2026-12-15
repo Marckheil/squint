@@ -43,8 +43,8 @@ class whose look survives the corruption best.
 Top clean confusions: 11 <-> 30 (20 each way; both red triangles with a small dark symbol),
 42 -> 41 (18; both "end of" signs with a diagonal bar), 19 -> 23 (17), 34 -> 35 (17; mirrored arrows).
 Lowest clean recall: classes 19 and 42 (0.40), 40 (0.53), 34 (0.57), 29 (0.60). Each has only
-1-2 val tracks, so one hard physical sign sets the class score (see `figures/val_hardest_tracks.png`:
-stickers, darkness, overexposure). These are not what augmentation targets.
+1-2 val tracks, so one hard physical sign sets the class score (see `figures/val_hardest_tracks_baseline_seed42.png`:
+stickers, darkness, color cast). These are not what augmentation targets.
 
 ## Figures
 - `figures/val_severity_baseline_seed42.png`: accuracy vs severity.

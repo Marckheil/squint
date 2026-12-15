@@ -110,6 +110,40 @@ def main():
         "top_confusions_clean": top_confusions(0),
         "top_confusions_worst": top_confusions(w),
     }
+    # Failure pattern: collapse onto one class. Most-predicted class per condition.
+    lines = ["condition: most-predicted class, share of all predictions (true share of that class in val)"]
+    for i, c in enumerate(conds):
+        v, cnt = np.unique(preds[i], return_counts=True)
+        k = cnt.argmax()
+        lines.append(f"{c:12s} class {v[k]:2d}  {cnt[k] / len(labels):.3f}  (true {np.mean(labels == v[k]):.3f})")
+    (results / f"val_prediction_collapse_{args.tag}.txt").write_text("\n".join(lines) + "\n")
+
+    # Failure pattern: accuracy by image brightness quartile (Q1 darkest).
+    bright = images.reshape(len(labels), -1).mean(axis=1) / 255
+    bins = np.digitize(bright, np.quantile(bright, [0.25, 0.5, 0.75]))
+    lines = ["val accuracy by image-brightness quartile (Q1 darkest)",
+             "condition   " + "  ".join(f"Q{i + 1}({bright[bins == i].mean():.2f})" for i in range(4))]
+    for c in ["clean_0", "noise_2", "noise_3", "occlusion_3", "blur_3", "darkness_3"]:
+        ok = correct[conds.index(c)]
+        lines.append(f"{c:11s} " + "  ".join(f"{ok[bins == b].mean():.3f}     " for b in range(4)))
+    (results / f"val_noise_by_brightness_{args.tag}.txt").write_text("\n".join(lines) + "\n")
+
+    # The val tracks (physical signs) with the most clean errors, next to other tracks of the class.
+    split = pd.read_csv(results / "split.csv")
+    meta_val = split[split["split"] == "val"].reset_index(drop=True)
+    meta_train = split[split["split"] == "train"].reset_index(drop=True)
+    wrong_tracks = meta_val.loc[~correct[0], "track_id"].value_counts().head(4)
+    imgs, titles = [], []
+    for track, n_wrong in wrong_tracks.items():
+        idx = np.flatnonzero(meta_val["track_id"] == track)
+        for i in idx[[0, 10, 20, 29]]:
+            imgs.append(images[i]); titles.append(f"val {track}\n{n_wrong}/30 wrong")
+        cls = int(meta_val.loc[idx[0], "label"])
+        others = np.flatnonzero(meta_train["label"] == cls)
+        for i in others[np.linspace(0, len(others) - 1, 4).astype(int)]:
+            imgs.append(d["train_x"][i]); titles.append(f"train, class {cls}\n{meta_train.loc[i, 'track_id']}")
+    plots.image_grid(imgs, titles, figures / f"val_hardest_tracks_{args.model}.png", per_row=8)
+
     with open(results / f"val_diagnosis_{args.tag}.json", "w") as f:
         json.dump(report, f, indent=2)
     print(json.dumps(report, indent=2))
