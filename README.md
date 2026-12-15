@@ -14,6 +14,9 @@ it is tested against noise.
 
 ## Demo
 
+**Try it in the browser: [huggingface.co/spaces/Marckheil/squint](https://huggingface.co/spaces/Marckheil/squint)**
+(every view pre-rendered by the same code as the local app, so the output is identical).
+
 ![Demo: three models under increasing noise and occlusion](results/figures/demo.gif)
 
 Each frame comes from the interactive app (`python app.py`). It renders the same images, the same way,
@@ -207,7 +210,7 @@ src/followups.py       follow-up F1/F2 comparison tables
 src/demo.py            demo core: sample images, predictions, render() for app and GIF
 src/make_gif.py        README GIF from render()
 app.py                 interactive demo (Gradio)
-src/build_space.py     copies the demo's files into a Hugging Face Space
+src/build_space.py     pre-renders every demo view into a free static Hugging Face Space
 demo/samples.npz       fixed random sample of 60 test images
 src/plots.py           figures
 tests/test_sanity.py   sanity tests
