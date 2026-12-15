@@ -127,7 +127,7 @@ def image_grid(images_nhwc, titles, path, per_row=8):
     _save(fig, path)
 
 
-def before_after(table, path):
+def before_after(table, path, split="test"):
     """Bar chart of augmented minus baseline with 95% CI per condition.
 
     table: DataFrame with columns condition, diff, ci_low, ci_high, headline.
@@ -142,6 +142,6 @@ def before_after(table, path):
     ax.set_yticklabels(table["condition"], fontsize=8)
     ax.invert_yaxis()
     ax.set_xlabel("accuracy change, augmented minus baseline (points, 95% paired bootstrap CI)")
-    ax.set_title("Test set: effect of targeted augmentation (purple = headline metric)")
+    ax.set_title(f"{split} set: effect of targeted augmentation (purple = headline metric)")
     ax.grid(axis="x", alpha=0.3)
     _save(fig, path)

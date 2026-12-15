@@ -1,0 +1,14 @@
+{
+  "n_images": 5280,
+  "n_resamples": 1000,
+  "seed": 0,
+  "targeted_corruptions": [
+    "noise",
+    "occlusion"
+  ],
+  "headline_metrics": [
+    "clean",
+    "noise mean sev1-5",
+    "occlusion mean sev1-5"
+  ]
+}

@@ -34,7 +34,7 @@ def verdict(low, high):
 def main():
     """Paired bootstrap table: augmented minus baseline on frozen test predictions.
 
-        python -m src.stats --tag baseline_seed42_augmented_seed42
+        python -m src.stats --baseline baseline_seed42 --augmented augmented_seed42 --pred-tag all_seeds
     """
     import argparse
     import json
@@ -50,15 +50,16 @@ def main():
     parser.add_argument("--split", default="test")
     parser.add_argument("--baseline", default="baseline_seed42")
     parser.add_argument("--augmented", default="augmented_seed42")
-    parser.add_argument("--tag", default=None)
+    parser.add_argument("--pred-tag", default=None, help="suffix of the predictions file")
     args = parser.parse_args()
     cfg = load_config(args.config)
     results = Path(cfg["paths"]["results"])
-    tag = args.tag or f"{args.baseline}_{args.augmented}"
+    tag = f"{args.baseline}_{args.augmented}"  # outputs are named by the model pair
+    pred_tag = args.pred_tag or tag
     n_res, seed = cfg["bootstrap"]["n_resamples"], cfg["bootstrap"]["seed"]
     targeted = cfg["augment"]["corruptions"]
 
-    z = np.load(results / f"{args.split}_predictions_{tag}.npz")
+    z = np.load(results / f"{args.split}_predictions_{pred_tag}.npz")
     labels, conds = z["labels"], list(z["conditions"])
     base = (z[f"preds_{args.baseline}"] == labels).astype(float)  # (21, N) correct/incorrect
     aug = (z[f"preds_{args.augmented}"] == labels).astype(float)
@@ -88,9 +89,9 @@ def main():
     shown = pd.concat([table[table["headline"]],
                        table[~table["headline"] & table["condition"].str.contains("mean")]])
     plots.before_after(shown.reset_index(drop=True),
-                       Path(cfg["paths"]["figures"]) / f"{args.split}_before_after_{tag}.png")
+                       Path(cfg["paths"]["figures"]) / f"{args.split}_before_after_{tag}.png", args.split)
     plots.before_after(table.reset_index(drop=True),
-                       Path(cfg["paths"]["figures"]) / f"{args.split}_before_after_all_{tag}.png")
+                       Path(cfg["paths"]["figures"]) / f"{args.split}_before_after_all_{tag}.png", args.split)
     with open(results / f"{args.split}_bootstrap_{tag}_meta.json", "w") as f:
         json.dump({"n_images": int(len(labels)), "n_resamples": n_res, "seed": seed,
                    "targeted_corruptions": targeted,

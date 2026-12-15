@@ -1,0 +1,17 @@
+{
+  "run": "augmented_seed44",
+  "best_epoch": 23,
+  "best_val_acc": 0.8890151515151515,
+  "final_train_acc": 0.9163389513108614,
+  "mean_seconds_per_epoch": 10.419021949768066,
+  "device": "mps",
+  "train_cfg": {
+    "epochs": 25,
+    "batch_size": 128,
+    "lr": 0.001,
+    "dropout": 0.5,
+    "weight_decay": 0.0,
+    "label_smoothing": 0.1,
+    "num_workers": 0
+  }
+}

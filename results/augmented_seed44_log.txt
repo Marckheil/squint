@@ -1,0 +1,43 @@
+augmented_seed44: device=mps, train=21360, val=5280, epochs=25, targeted corruptions=['noise', 'occlusion'], train cfg={'epochs': 25, 'batch_size': 128, 'lr': 0.001, 'dropout': 0.5, 'weight_decay': 0.0, 'label_smoothing': 0.1, 'num_workers': 0}
+epoch  1  lr 0.00100  train loss 2.8636 acc 0.2894  val loss 2.3304 acc 0.4292  11.1s  *saved
+epoch  2  lr 0.00100  train loss 2.1247 acc 0.5036  val loss 1.9948 acc 0.5922  10.1s  *saved
+epoch  3  lr 0.00098  train loss 1.8213 acc 0.6306  val loss 1.8747 acc 0.6455  10.2s  *saved
+epoch  4  lr 0.00096  train loss 1.6438 acc 0.7004  val loss 1.5945 acc 0.7180  10.2s  *saved
+epoch  5  lr 0.00094  train loss 1.5220 acc 0.7505  val loss 1.4399 acc 0.7896  10.7s  *saved
+epoch  6  lr 0.00090  train loss 1.4363 acc 0.7855  val loss 1.3889 acc 0.7848  12.7s
+epoch  7  lr 0.00086  train loss 1.3771 acc 0.8103  val loss 1.3135 acc 0.8241  10.4s  *saved
+epoch  8  lr 0.00082  train loss 1.3222 acc 0.8301  val loss 1.3034 acc 0.8375  10.4s  *saved
+epoch  9  lr 0.00077  train loss 1.2934 acc 0.8425  val loss 1.2445 acc 0.8504  10.4s  *saved
+epoch 10  lr 0.00071  train loss 1.2497 acc 0.8590  val loss 1.2457 acc 0.8489  10.1s
+epoch 11  lr 0.00065  train loss 1.2303 acc 0.8676  val loss 1.2325 acc 0.8492  10.6s
+epoch 12  lr 0.00059  train loss 1.2022 acc 0.8763  val loss 1.2048 acc 0.8517  10.6s  *saved
+epoch 13  lr 0.00053  train loss 1.1933 acc 0.8822  val loss 1.1836 acc 0.8665  10.3s  *saved
+epoch 14  lr 0.00047  train loss 1.1739 acc 0.8863  val loss 1.1636 acc 0.8689  10.1s  *saved
+epoch 15  lr 0.00041  train loss 1.1544 acc 0.8939  val loss 1.1765 acc 0.8631  10.2s
+epoch 16  lr 0.00035  train loss 1.1507 acc 0.8958  val loss 1.1433 acc 0.8710  10.3s  *saved
+epoch 17  lr 0.00029  train loss 1.1431 acc 0.8955  val loss 1.1465 acc 0.8678  10.3s
+epoch 18  lr 0.00023  train loss 1.1233 acc 0.9045  val loss 1.1541 acc 0.8708  11.1s
+epoch 19  lr 0.00018  train loss 1.1222 acc 0.9043  val loss 1.1313 acc 0.8848  10.2s  *saved
+epoch 20  lr 0.00014  train loss 1.1059 acc 0.9095  val loss 1.1216 acc 0.8850  10.1s  *saved
+epoch 21  lr 0.00010  train loss 1.0962 acc 0.9145  val loss 1.1173 acc 0.8814  10.3s
+epoch 22  lr 0.00006  train loss 1.0994 acc 0.9130  val loss 1.1169 acc 0.8867  10.4s  *saved
+epoch 23  lr 0.00004  train loss 1.0980 acc 0.9135  val loss 1.1173 acc 0.8890  9.9s  *saved
+epoch 24  lr 0.00002  train loss 1.0924 acc 0.9146  val loss 1.1193 acc 0.8826  10.0s
+epoch 25  lr 0.00000  train loss 1.0914 acc 0.9163  val loss 1.1139 acc 0.8858  9.9s
+{
+  "run": "augmented_seed44",
+  "best_epoch": 23,
+  "best_val_acc": 0.8890151515151515,
+  "final_train_acc": 0.9163389513108614,
+  "mean_seconds_per_epoch": 10.419021949768066,
+  "device": "mps",
+  "train_cfg": {
+    "epochs": 25,
+    "batch_size": 128,
+    "lr": 0.001,
+    "dropout": 0.5,
+    "weight_decay": 0.0,
+    "label_smoothing": 0.1,
+    "num_workers": 0
+  }
+}

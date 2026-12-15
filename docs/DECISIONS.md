@@ -18,7 +18,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 | 10 | 3 | Corruptions | blur, darkness, noise, occlusion | done |
 | 11 | 3 | Where corruptions apply | [0,1] tensor after resize, 8-bit round, before normalize | done |
 | 12 | 4 | What to fix | 2 largest mean drops on val | done: noise, occlusion |
-| 13 | 5 | Fix | p=0.5, one of the 2 chosen corruptions | pending |
+| 13 | 5 | Fix | p=0.5, one of the 2 chosen corruptions | done (val); test pending |
 | 14 | 6 | Statistics | paired bootstrap, 1,000 resamples | pending |
 | 15 | 2 | Seeds | 42 required; 43, 44 if a run < 10 min | partly done |
 | 16 | 6 | Test set use | once, at Stage 6 | pending |
@@ -27,7 +27,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 | 19 | 0 | Python version | 3.12 | done |
 | 20 | 1 | Preprocessing | resize once, cache uint8 arrays | done |
 | 21 | 3 | Corrupted eval sets | deterministic per-image seeds, same tensor for both models | done |
-| 22 | 5 | Training corruption strength | continuous uniform over the severity 1-5 range | pending |
+| 22 | 5 | Training corruption strength | continuous uniform over the severity 1-5 range | done (val) |
 | 23 | 6 | Bootstrap unit for "mean over severities" | per-image mean over 5 severities, then resample images | pending |
 | 24 | 6 | Multiple comparisons | verdicts only on the 3 headline metrics | pending |
 | 25 | 2 | Stage 2 gate below 95% | debug, then label smoothing 0.1 for both models | done |
@@ -123,7 +123,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** with p=0.5, apply one of the 2 chosen corruptions at a random strength.
 - **Why:** half of training stays clean; the 2 untargeted corruptions stay unseen, to check transfer.
 - **Rejected:** corrupting every image; training on all 4 corruptions.
-- **Result:** pending.
+- **Result (validation, seed 42; test pending):** `augmented_seed42` best clean val accuracy **88.8%** (epoch 24) vs 95.6% for the baseline: **-6.8 points clean**. Mean val accuracy over severities 1-5: noise 47.5% -> 80.7% (**+33.1**), occlusion 59.8% -> 69.6% (**+9.7**); unseen corruptions got worse: darkness 73.6% -> 65.3% (-8.3), blur 78.2% -> 74.4% (-3.8). At the extremes: noise 5 16.7% -> 71.0%, occlusion 5 18.9% -> 47.0% (`results/val_accuracy_baseline_seed42_augmented_seed42.csv`). Final train accuracy (half the images corrupted) only 91.4% vs 99.5%, and val accuracy was nearly flat over the last 5 epochs (88.5-88.8%) (`results/augmented_seed42_history.csv`): the small model trades clean accuracy for robustness rather than being clearly undertrained. Likely contributor (hypothesis, not tested): BatchNorm running statistics are averaged over clean and heavily corrupted batches. Decision after seeing val: keep the fix exactly as designed (no second tuning round); train seeds 43 and 44 for both models before the test evaluation (decision 15).
 
 ### 14. Statistics
 - **Stage:** 6
@@ -185,7 +185,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** in augmented training, the corruption strength is drawn uniformly from the continuous range covered by severities 1-5 (e.g. blur sigma in [0.5, 3.0], darkness multiplier in [0.1, 0.7]).
 - **Why:** the model cannot memorize the 5 exact evaluation levels; evaluation at the 5 fixed levels then checks a range, not 5 memorized settings.
 - **Rejected:** picking a whole severity level 1-5.
-- **Result:** pending.
+- **Result:** no discrete-level run to compare against, so the choice itself is not tested. The augmented model's gains hold across all 5 evaluation levels for noise (+21 to +54 points at severities 2-5), not only at a few (`results/val_accuracy_baseline_seed42_augmented_seed42.csv`).
 
 ### 23. Bootstrap unit for "mean over severities" (new)
 - **Stage:** 6
