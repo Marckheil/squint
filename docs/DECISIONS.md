@@ -149,7 +149,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** evaluate on test once, at Stage 6, for both frozen models.
 - **Why:** no tuning on test.
 - **Rejected:** test evaluation during Stage 3.
-- **Result:** all 6 models were frozen and committed (commit `c6523f9`, "Freeze all models before test evaluation") before test was touched. Test was evaluated in one run with `--final` (`results/test_eval_log.txt`); see decision 26 for one crash and identical rerun. No choice was made after seeing test numbers.
+- **Result:** all 6 models were frozen and committed (commit `a22d193`, "Freeze all models before test evaluation") before test was touched. Test was evaluated in one run with `--final` (`results/test_eval_log.txt`); see decision 26 for one crash and identical rerun. No choice was made after seeing test numbers.
 
 ### 17. Compute
 - **Stage:** 0
@@ -224,7 +224,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** the first test run was killed by the OS partway (after printing clean and blur 1-4 accuracies). Cause: blurring all 12,630 test images in one tensor on an 8 GB laptop. Fix: `corrupt_set` now processes 1,024 images at a time. Then the identical command was rerun.
 - **Why:** memory only; the corrupted images are unchanged. Verified: the chunked version reproduces the saved val predictions exactly for blur 5, noise 3 and occlusion 4, and the rerun's clean test accuracies match the killed run's printout for all 6 models (`results/test_eval_attempt1_killed_log.txt` vs `results/test_eval_log.txt`).
 - **Rejected:** treating the partial run as final (incomplete); changing anything else.
-- **Result:** no model, setting or choice changed between the two runs; models were already frozen in commit `c6523f9`.
+- **Result:** no model, setting or choice changed between the two runs; models were already frozen in commit `a22d193`.
 
 ---
 

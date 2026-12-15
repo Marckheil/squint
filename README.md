@@ -109,7 +109,7 @@ Every decision, its alternatives, and its measured result: [docs/DECISIONS.md](d
 - **Paired bootstrap:** both models are scored on the same images, so I resample images once and compute
   the difference on each resample, instead of checking whether two separate intervals overlap. For
   "mean over severities", each image's 5 results are averaged first, so the image stays the unit.
-- **Test set used once,** after all 6 models were frozen and committed (commit `c6523f9`).
+- **Test set used once,** after all 6 models were frozen and committed (commit `a22d193`).
 
 ## Limitations
 
@@ -192,6 +192,5 @@ src/followups.py       follow-up F1/F2 comparison tables
 src/plots.py           figures
 tests/test_sanity.py   sanity tests
 docs/DECISIONS.md      decision log with measured results
-docs/LEARNING.md       study guide
 results/               metrics, predictions, figures, checkpoints
 ```
