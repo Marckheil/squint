@@ -1,0 +1,10 @@
+{
+  "note": "Stage 2 tuning (decision 25). All runs: seed 42, baseline mode, 25 epochs. Selection on clean validation only. CIs: paired bootstrap, 1000 resamples, seed 0, vs original; track-level resamples the 176 val tracks.",
+  "original_noLS": {"best_val_acc": 0.9399621212121212, "best_epoch": 21},
+  "tryA_wd005": {"setting": "AdamW weight_decay=0.05", "best_val_acc": 0.9414772727272728, "best_epoch": 21,
+                 "diff_points": 0.15, "ci_image_level": [-0.21, 0.53], "ci_track_level": [-0.87, 1.0]},
+  "tryB_ls01": {"setting": "label_smoothing=0.1", "best_val_acc": 0.9564393939393939, "best_epoch": 24,
+                "diff_points": 1.65, "ci_image_level": [1.08, 2.22], "ci_track_level": [0.02, 3.39], "adopted": true},
+  "tryC": "skipped: only planned if A and B both helped",
+  "first_attempt_bug": "first A/B attempt passed no override (zsh did not word-split the argument string); both runs reproduced the original baseline exactly and were deleted"
+}

@@ -1,0 +1,243 @@
+{
+  "clean_val_accuracy": 0.9564393939393939,
+  "drops": [
+    {
+      "corruption": "noise",
+      "mean_accuracy_sev1to5": 0.47534090909090915,
+      "mean_drop_points": 48.10984848484848,
+      "sev5_accuracy": 0.16685606060606062
+    },
+    {
+      "corruption": "occlusion",
+      "mean_accuracy_sev1to5": 0.5983712121212121,
+      "mean_drop_points": 35.80681818181818,
+      "sev5_accuracy": 0.18882575757575756
+    },
+    {
+      "corruption": "darkness",
+      "mean_accuracy_sev1to5": 0.735909090909091,
+      "mean_drop_points": 22.053030303030297,
+      "sev5_accuracy": 0.31420454545454546
+    },
+    {
+      "corruption": "blur",
+      "mean_accuracy_sev1to5": 0.7815530303030302,
+      "mean_drop_points": 17.488636363636367,
+      "sev5_accuracy": 0.45606060606060606
+    }
+  ],
+  "chosen_corruptions": [
+    "noise",
+    "occlusion"
+  ],
+  "worst_condition": "noise_5",
+  "worst_condition_accuracy": 0.16685606060606062,
+  "worst_10_classes_clean": [
+    {
+      "class": 19,
+      "n_val": 30,
+      "recall_clean": 0.4
+    },
+    {
+      "class": 42,
+      "n_val": 30,
+      "recall_clean": 0.4
+    },
+    {
+      "class": 40,
+      "n_val": 60,
+      "recall_clean": 0.5333333333333333
+    },
+    {
+      "class": 34,
+      "n_val": 60,
+      "recall_clean": 0.5666666666666667
+    },
+    {
+      "class": 29,
+      "n_val": 30,
+      "recall_clean": 0.6
+    },
+    {
+      "class": 30,
+      "n_val": 60,
+      "recall_clean": 0.6333333333333333
+    },
+    {
+      "class": 20,
+      "n_val": 60,
+      "recall_clean": 0.8666666666666667
+    },
+    {
+      "class": 11,
+      "n_val": 180,
+      "recall_clean": 0.8888888888888888
+    },
+    {
+      "class": 0,
+      "n_val": 30,
+      "recall_clean": 0.9
+    },
+    {
+      "class": 37,
+      "n_val": 30,
+      "recall_clean": 0.9
+    }
+  ],
+  "worst_10_classes_worst_condition": [
+    {
+      "class": 3,
+      "n_val": 180,
+      "recall_noise_5": 0.0
+    },
+    {
+      "class": 4,
+      "n_val": 270,
+      "recall_noise_5": 0.0
+    },
+    {
+      "class": 6,
+      "n_val": 60,
+      "recall_noise_5": 0.0
+    },
+    {
+      "class": 10,
+      "n_val": 270,
+      "recall_noise_5": 0.0
+    },
+    {
+      "class": 15,
+      "n_val": 90,
+      "recall_noise_5": 0.0
+    },
+    {
+      "class": 16,
+      "n_val": 60,
+      "recall_noise_5": 0.0
+    },
+    {
+      "class": 17,
+      "n_val": 150,
+      "recall_noise_5": 0.0
+    },
+    {
+      "class": 19,
+      "n_val": 30,
+      "recall_noise_5": 0.0
+    },
+    {
+      "class": 20,
+      "n_val": 60,
+      "recall_noise_5": 0.0
+    },
+    {
+      "class": 21,
+      "n_val": 60,
+      "recall_noise_5": 0.0
+    }
+  ],
+  "top_confusions_clean": [
+    {
+      "true": 11,
+      "pred": 30,
+      "count": 20
+    },
+    {
+      "true": 30,
+      "pred": 11,
+      "count": 20
+    },
+    {
+      "true": 42,
+      "pred": 41,
+      "count": 18
+    },
+    {
+      "true": 19,
+      "pred": 23,
+      "count": 17
+    },
+    {
+      "true": 34,
+      "pred": 35,
+      "count": 17
+    },
+    {
+      "true": 40,
+      "pred": 37,
+      "count": 13
+    },
+    {
+      "true": 40,
+      "pred": 35,
+      "count": 9
+    },
+    {
+      "true": 10,
+      "pred": 9,
+      "count": 8
+    },
+    {
+      "true": 1,
+      "pred": 7,
+      "count": 7
+    },
+    {
+      "true": 8,
+      "pred": 5,
+      "count": 7
+    }
+  ],
+  "top_confusions_worst": [
+    {
+      "true": 1,
+      "pred": 7,
+      "count": 152
+    },
+    {
+      "true": 4,
+      "pred": 7,
+      "count": 144
+    },
+    {
+      "true": 3,
+      "pred": 7,
+      "count": 114
+    },
+    {
+      "true": 38,
+      "pred": 7,
+      "count": 112
+    },
+    {
+      "true": 5,
+      "pred": 7,
+      "count": 106
+    },
+    {
+      "true": 8,
+      "pred": 7,
+      "count": 91
+    },
+    {
+      "true": 35,
+      "pred": 40,
+      "count": 89
+    },
+    {
+      "true": 12,
+      "pred": 25,
+      "count": 88
+    },
+    {
+      "true": 13,
+      "pred": 7,
+      "count": 85
+    },
+    {
+      "true": 2,
+      "pred": 7,
+      "count": 77
+    }
+  ]
+}

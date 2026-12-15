@@ -27,3 +27,78 @@ def verdict(low, high):
     if high < 0:
         return "loss"
     return "no detectable difference"
+
+
+# ---------------------------------------------------------------- Stage 6 script
+
+def main():
+    """Paired bootstrap table: augmented minus baseline on frozen test predictions.
+
+        python -m src.stats --tag baseline_seed42_augmented_seed42
+    """
+    import argparse
+    import json
+    from pathlib import Path
+
+    import pandas as pd
+
+    from src import corruptions, plots
+    from src.data import load_config
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="configs/default.yaml")
+    parser.add_argument("--split", default="test")
+    parser.add_argument("--baseline", default="baseline_seed42")
+    parser.add_argument("--augmented", default="augmented_seed42")
+    parser.add_argument("--tag", default=None)
+    args = parser.parse_args()
+    cfg = load_config(args.config)
+    results = Path(cfg["paths"]["results"])
+    tag = args.tag or f"{args.baseline}_{args.augmented}"
+    n_res, seed = cfg["bootstrap"]["n_resamples"], cfg["bootstrap"]["seed"]
+    targeted = cfg["augment"]["corruptions"]
+
+    z = np.load(results / f"{args.split}_predictions_{tag}.npz")
+    labels, conds = z["labels"], list(z["conditions"])
+    base = (z[f"preds_{args.baseline}"] == labels).astype(float)  # (21, N) correct/incorrect
+    aug = (z[f"preds_{args.augmented}"] == labels).astype(float)
+
+    def row(name, a, b, headline, kind):
+        diff, low, high = paired_bootstrap(a, b, n_res, seed)
+        return {"condition": name, "kind": kind, "headline": headline,
+                "baseline_acc": float(a.mean()), "augmented_acc": float(b.mean()),
+                "diff": diff, "ci_low": low, "ci_high": high,
+                "verdict": verdict(low, high) if headline else
+                f"exploratory: {verdict(low, high)}"}
+
+    rows = [row("clean", base[0], aug[0], True, "clean")]
+    for n in corruptions.NAMES:
+        idx = [conds.index(f"{n}_{s}") for s in range(1, 6)]
+        # Decision 23: per-image mean over the 5 severities, then resample images.
+        rows.append(row(f"{n} mean sev1-5", base[idx].mean(axis=0), aug[idx].mean(axis=0),
+                        n in targeted, "targeted" if n in targeted else "unseen"))
+    for n in corruptions.NAMES:
+        for s in range(1, 6):
+            i = conds.index(f"{n}_{s}")
+            rows.append(row(f"{n} {s}", base[i], aug[i], False,
+                            "targeted" if n in targeted else "unseen"))
+    table = pd.DataFrame(rows)
+    table.to_csv(results / f"{args.split}_bootstrap_{tag}.csv", index=False)
+
+    shown = pd.concat([table[table["headline"]],
+                       table[~table["headline"] & table["condition"].str.contains("mean")]])
+    plots.before_after(shown.reset_index(drop=True),
+                       Path(cfg["paths"]["figures"]) / f"{args.split}_before_after_{tag}.png")
+    plots.before_after(table.reset_index(drop=True),
+                       Path(cfg["paths"]["figures"]) / f"{args.split}_before_after_all_{tag}.png")
+    with open(results / f"{args.split}_bootstrap_{tag}_meta.json", "w") as f:
+        json.dump({"n_images": int(len(labels)), "n_resamples": n_res, "seed": seed,
+                   "targeted_corruptions": targeted,
+                   "headline_metrics": table.loc[table["headline"], "condition"].tolist()},
+                  f, indent=2)
+    pd.set_option("display.width", 200)
+    print(table.round(4).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

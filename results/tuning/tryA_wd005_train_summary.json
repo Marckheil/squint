@@ -1,0 +1,17 @@
+{
+  "run": "tryA_wd005",
+  "best_epoch": 21,
+  "best_val_acc": 0.9414772727272728,
+  "final_train_acc": 0.9927902621722846,
+  "mean_seconds_per_epoch": 9.53395354270935,
+  "device": "mps",
+  "train_cfg": {
+    "epochs": 25,
+    "batch_size": 128,
+    "lr": 0.001,
+    "dropout": 0.5,
+    "weight_decay": 0.05,
+    "label_smoothing": 0.0,
+    "num_workers": 0
+  }
+}

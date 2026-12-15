@@ -10,14 +10,14 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 | 2 | 1 | Train/val split | by track, per class, ~20% val | done |
 | 3 | 1 | Input size | 48x48 RGB | not tested |
 | 4 | 1 | Normalization | train-split mean/std | done |
-| 5 | 2 | Base augmentation | RandomAffine | pending |
+| 5 | 2 | Base augmentation | RandomAffine | not tested alone |
 | 6 | 2 | Class imbalance | plain CE, report macro-F1 | pending |
-| 7 | 2 | Model | 3-block CNN, 291,659 params | partly done |
-| 8 | 2 | Optimizer | Adam 1e-3, batch 128 | pending |
-| 9 | 2 | Schedule, stopping | 25 epochs, cosine, best clean val | pending |
-| 10 | 3 | Corruptions | blur, darkness, noise, occlusion | pending |
-| 11 | 3 | Where corruptions apply | [0,1] tensor after resize, 8-bit round, before normalize | pending |
-| 12 | 4 | What to fix | 2 largest mean drops on val | pending |
+| 7 | 2 | Model | 3-block CNN, 291,659 params | done |
+| 8 | 2 | Optimizer | Adam 1e-3, batch 128 | done |
+| 9 | 2 | Schedule, stopping | 25 epochs, cosine, best clean val | done |
+| 10 | 3 | Corruptions | blur, darkness, noise, occlusion | done |
+| 11 | 3 | Where corruptions apply | [0,1] tensor after resize, 8-bit round, before normalize | done |
+| 12 | 4 | What to fix | 2 largest mean drops on val | done: noise, occlusion |
 | 13 | 5 | Fix | p=0.5, one of the 2 chosen corruptions | pending |
 | 14 | 6 | Statistics | paired bootstrap, 1,000 resamples | pending |
 | 15 | 2 | Seeds | 42 required; 43, 44 if a run < 10 min | partly done |
@@ -26,10 +26,11 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 | 18 | 0 | Scope cuts | no notebook, no hyperparameter search | done |
 | 19 | 0 | Python version | 3.12 | done |
 | 20 | 1 | Preprocessing | resize once, cache uint8 arrays | done |
-| 21 | 3 | Corrupted eval sets | deterministic per-image seeds, same tensor for both models | pending |
+| 21 | 3 | Corrupted eval sets | deterministic per-image seeds, same tensor for both models | done |
 | 22 | 5 | Training corruption strength | continuous uniform over the severity 1-5 range | pending |
 | 23 | 6 | Bootstrap unit for "mean over severities" | per-image mean over 5 severities, then resample images | pending |
 | 24 | 6 | Multiple comparisons | verdicts only on the 3 headline metrics | pending |
+| 25 | 2 | Stage 2 gate below 95% | debug, then label smoothing 0.1 for both models | done |
 
 ---
 
@@ -66,7 +67,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** RandomAffine: rotate up to 10 deg, translate up to 10%, scale 0.9-1.1.
 - **Why:** mimics imperfect framing by the sign detector.
 - **Rejected:** flips (turn "keep left" into "keep right"); color jitter (would quietly give the baseline brightness robustness and blur the experiment).
-- **Result:** pending.
+- **Result:** not tested in isolation (no run without it). The baseline with it still reached 99.2% train vs 94.0% best val, so it did not prevent a train/val gap (`results/baseline_seed42_history.csv`).
 
 ### 6. Class imbalance
 - **Stage:** 2
@@ -80,42 +81,42 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** 3-block CNN from scratch (spec section 4).
 - **Why:** every layer is explainable.
 - **Rejected:** pretrained ResNet.
-- **Result:** parameter count 291,659, output shape (batch, 43), both asserted in `tests/test_sanity.py`. Accuracy pending.
+- **Result:** parameter count 291,659, output shape (batch, 43), both asserted in `tests/test_sanity.py`. Baseline seed 42: best clean val accuracy **94.0%** (epoch 21), final train accuracy 99.2% (`results/baseline_seed42_train_summary.json`). Below the spec's 95% gate; see decision 25.
 
 ### 8. Optimizer
 - **Stage:** 2
 - **Choice:** Adam, lr 1e-3, batch 128.
 - **Why:** works with little tuning.
 - **Rejected:** SGD with momentum.
-- **Result:** pending.
+- **Result:** trained stably with no tuning: train loss fell from 2.03 (epoch 1) to 0.028 (epoch 25), val accuracy from 61.6% to a best of 94.0% (`results/baseline_seed42_history.csv`). SGD not tested.
 
 ### 9. Schedule and stopping
 - **Stage:** 2
 - **Choice:** fixed 25 epochs, cosine LR decay, keep checkpoint with best clean val accuracy.
 - **Why:** both models get the identical budget.
 - **Rejected:** early stopping (gives the two models different epoch counts).
-- **Result:** pending.
+- **Result:** best clean val accuracy came at epoch 21 of 25 (94.0%); epochs 22-25 stayed at 93.4-93.5%. Val loss was lowest in the low-LR phase (0.259 at epoch 21), so the cosine tail helped. Train/val gap at the end: 99.2% vs 93.5% (`results/baseline_seed42_history.csv`, `results/figures/baseline_seed42_curves.png`).
 
 ### 10. Corruptions
 - **Stage:** 3
 - **Choice:** Gaussian blur, darkness, Gaussian noise, square occlusion; severity 1-5 (values in `configs/default.yaml`).
 - **Why:** stand in for focus/motion softness, night, sensor noise, blocked signs.
 - **Rejected:** fog (hard to model credibly in the time).
-- **Result:** pending. Observation from Stage 1: some training images are already very dark (e.g. classes 20, 34 in `results/figures/sample_grid.png`), so "darkness" is partly present in clean data.
+- **Result:** all four break the baseline, in a clear order. Mean val accuracy over severities 1-5 (clean 95.64%): noise 47.5%, occlusion 59.8%, darkness 73.6%, blur 78.2%. Noise is the harshest: severity 2 (std 0.05, barely visible) already drops val accuracy to 65.2% (`results/val_accuracy_baseline_seed42.csv`, `results/figures/val_severity_baseline_seed42.png`, examples in `results/figures/corruption_examples.png`). Some clean images are already very dark (classes 20, 34 in `results/figures/sample_grid.png`), so darkness is partly present in clean data.
 
 ### 11. Where corruptions apply
 - **Stage:** 3
 - **Choice:** on the [0,1] tensor after resize, rounded to 8-bit, before normalize.
 - **Why:** same severity means the same thing for every image, whatever its original size.
 - **Rejected:** corrupting at native resolution.
-- **Result:** pending.
+- **Result:** implemented in `src/corruptions.py` (`corrupt_set` and the training pipeline in `src/data.py`). Pixels stay in [0,1] and are stored as uint8, asserted in `tests/test_sanity.py`. No alternative order was run, so the benefit is reasoning only.
 
 ### 12. Choosing what to fix
 - **Stage:** 4
 - **Choice:** the 2 corruptions with the largest mean accuracy drop **on validation**.
 - **Why:** the test set never influences a choice.
 - **Rejected:** picking from test results.
-- **Result:** pending.
+- **Result:** **noise (mean drop 48.1 points) and occlusion (35.8)** chosen; darkness (22.1) and blur (17.5) left unseen for the transfer check (`results/val_drops_baseline_seed42.csv`, `results/diagnosis.md`). Test set not touched.
 
 ### 13. Fix
 - **Stage:** 5
@@ -177,7 +178,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** each corrupted condition is generated in memory from the cached images with a per-image seed from (corruption, severity, image index), using `zlib.crc32` (Python's `hash()` changes per process). Both models are scored on the same tensor.
 - **Why:** guarantees both models see identical corrupted images. Saving 20 corrupted copies of test to disk (~1.7 GB) was not possible with ~9 GB free.
 - **Rejected:** per-batch random corruption at eval time; saving every corrupted set to disk.
-- **Result:** reproducibility tested: generating the same condition twice gives identical bytes (`tests/test_sanity.py`). Rest pending.
+- **Result:** reproducibility tested: generating the same condition twice gives identical bytes (`tests/test_sanity.py`). Val evaluation of 21 conditions saved per-image predictions in `results/val_predictions_baseline_seed42.npz`.
 
 ### 22. Continuous training corruption strength (new)
 - **Stage:** 5
@@ -199,3 +200,16 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Why:** with 21 intervals at 95%, about 1 can look significant by chance.
 - **Rejected:** Bonferroni or other corrections (more machinery than needed when claims are limited to 3 pre-chosen metrics).
 - **Result:** pending.
+
+### 25. Stage 2 gate below 95%: debug, then label smoothing (new)
+- **Stage:** 2
+- **Choice:** the first baseline reached 94.0% best clean val accuracy, under the spec's 95% gate. After debugging found no bug, the user chose to try to raise accuracy with a fixed budget of at most 3 tries, selected on clean val only, applied to both models. Adopted: **cross-entropy with label smoothing 0.1** (`configs/default.yaml`, `train.label_smoothing`).
+- **Why:**
+  - Debugging: 317 val errors, about a third from just 4 val tracks (4 physical signs): one covered in stickers, one very dark, one overexposed, one washed out (`results/figures/val_hardest_tracks.png`). The train/val gap (99.2% vs 94.0%) pointed to overfitting, so the tries were standard regularizers.
+  - Label smoothing trains toward 0.9 on the true class instead of 1.0, which discourages overconfident logits.
+- **Rejected:**
+  - AdamW weight decay 0.05 (try A): 94.15%, +0.15 points, track-level paired bootstrap CI [-0.87, +1.00], no detectable difference.
+  - Try C (both): skipped, since A did not help.
+  - Per-image brightness/contrast normalization: would undo the darkness corruption and confound the experiment.
+  - Architecture changes: would break the explainable 291,659-parameter design.
+- **Result:** try B reached **95.64%** best clean val accuracy (epoch 24), +1.65 points over the original. Paired bootstrap CI: [+1.08, +2.22] resampling images, **[+0.02, +3.39] resampling the 176 val tracks** (`results/tuning/tuning_summary.json`). Caveats: (1) picking the best of 2 tries on val makes 95.64% slightly optimistic; test stays untouched. (2) The track-level CI is 3x wider than the image-level one, because frames within a track are near-duplicates; this is the same reason test CIs will be too narrow (test images have no track ids). (3) A first attempt at A/B passed no setting due to a shell quoting bug; both reproduced the original baseline exactly (confirming determinism) and were discarded.

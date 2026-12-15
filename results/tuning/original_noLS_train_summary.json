@@ -1,0 +1,8 @@
+{
+  "run": "baseline_seed42",
+  "best_epoch": 21,
+  "best_val_acc": 0.9399621212121212,
+  "final_train_acc": 0.9923689138576779,
+  "mean_seconds_per_epoch": 9.72372802734375,
+  "device": "mps"
+}

@@ -17,6 +17,8 @@ train:
   batch_size: 128            # decision 8
   lr: 0.001                  # decision 8
   dropout: 0.5
+  weight_decay: 0.0          # decision 25: AdamW decoupled weight decay if > 0
+  label_smoothing: 0.1       # decision 25 (adopted after Stage 2 tuning)
   num_workers: 0
 
 augment:
@@ -26,7 +28,7 @@ augment:
   scale: [0.9, 1.1]
   # Targeted augmentation, augmented model only (decisions 12, 13, 22)
   corrupt_prob: 0.5
-  corruptions: []            # set at Stage 4 from validation results, never from test
+  corruptions: [noise, occlusion]  # set at Stage 4 from validation drops (results/val_drops_baseline_seed42.csv), never from test
 
 # Severity 1..5 parameter values on 48x48 images in [0,1] (decision 10, spec section 5)
 corruptions:
