@@ -12,6 +12,21 @@ with paired bootstrap 95% CIs and 3 training seeds.
 The point: a headline accuracy number is not the whole truth, and an improvement is not real until
 it is tested against noise.
 
+## Demo
+
+![Demo: three models under increasing noise and occlusion](results/figures/demo.gif)
+
+Each frame comes from the interactive app (`python app.py`). It renders the same images, the same way,
+as you see when you drag its severity slider. Sign images are a fixed random sample of 60 test images
+(the GIF shows images #6, #1 and #2, chosen by rule, not by outcome). Each corrupted image is
+byte-identical to the one the models were scored on. The grey line under each model is its measured
+accuracy for that condition over all 12,630 test images.
+
+```bash
+pip install -r requirements-demo.txt
+python app.py      # open http://127.0.0.1:7860
+```
+
 ## Results (test set, 12,630 images)
 
 Headline metrics were fixed before the test set was touched: clean accuracy, and mean accuracy over
@@ -189,6 +204,10 @@ src/stats.py           paired bootstrap (image- and group-level) and seed summar
 src/bn_recalibrate.py  follow-up F1
 src/cluster_bootstrap.py  follow-up F3: pseudo-tracks
 src/followups.py       follow-up F1/F2 comparison tables
+src/demo.py            demo core: sample images, predictions, render() for app and GIF
+src/make_gif.py        README GIF from render()
+app.py                 interactive demo (Gradio)
+demo/samples.npz       fixed random sample of 60 test images
 src/plots.py           figures
 tests/test_sanity.py   sanity tests
 docs/DECISIONS.md      decision log with measured results

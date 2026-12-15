@@ -82,3 +82,17 @@ def test_cluster_bootstrap_self_zero_and_wider_than_images():
     _, lo_i, hi_i = paired_bootstrap(a, b, 500)
     _, lo_c, hi_c = cluster_paired_bootstrap(a, b, groups, 500)
     assert (hi_c - lo_c) > 2 * (hi_i - lo_i)        # correlated copies: image CI far too narrow
+
+
+@pytest.mark.skipif(not Path("demo/samples.npz").exists(), reason="run src.demo --build-samples")
+def test_demo_images_match_evaluation_corruptions():
+    from src import demo
+    from src.data import to_chw_tensor
+    images, _, test_index, _, _ = demo.load_assets()
+    for name, sev in [("noise", 4), ("occlusion", 5), ("blur", 2)]:
+        x = demo.corrupted_image(images[3], test_index[3], name, sev)
+        # corrupt_set seeds by position, so place the image at its test-set index
+        batch = torch.zeros(int(test_index[3]) + 1, 3, 48, 48, dtype=torch.uint8)
+        batch[-1] = to_chw_tensor(images[3:4])[0]
+        ref = corruptions.corrupt_set(batch, name, sev, CFG["corruptions"])[-1]
+        assert torch.equal((x * 255).round().to(torch.uint8), ref)
