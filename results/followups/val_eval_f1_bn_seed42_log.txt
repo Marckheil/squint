@@ -1,0 +1,106 @@
+clean     0  baseline_seed42=0.9564  augmented_seed42=0.8884  baseline_seed42_bnclean=0.9530  augmented_seed42_bnclean=0.8848
+blur      1  baseline_seed42=0.9542  augmented_seed42=0.8828  baseline_seed42_bnclean=0.9515  augmented_seed42_bnclean=0.8826
+blur      2  baseline_seed42=0.9244  augmented_seed42=0.8555  baseline_seed42_bnclean=0.9295  augmented_seed42_bnclean=0.8600
+blur      3  baseline_seed42=0.8481  augmented_seed42=0.7769  baseline_seed42_bnclean=0.8652  augmented_seed42_bnclean=0.8055
+blur      4  baseline_seed42=0.7250  augmented_seed42=0.6858  baseline_seed42_bnclean=0.7597  augmented_seed42_bnclean=0.7157
+blur      5  baseline_seed42=0.4561  augmented_seed42=0.5167  baseline_seed42_bnclean=0.5045  augmented_seed42_bnclean=0.5466
+darkness  1  baseline_seed42=0.9544  augmented_seed42=0.8809  baseline_seed42_bnclean=0.9307  augmented_seed42_bnclean=0.8574
+darkness  2  baseline_seed42=0.9150  augmented_seed42=0.8278  baseline_seed42_bnclean=0.8686  augmented_seed42_bnclean=0.7744
+darkness  3  baseline_seed42=0.8481  augmented_seed42=0.7466  baseline_seed42_bnclean=0.7616  augmented_seed42_bnclean=0.6542
+darkness  4  baseline_seed42=0.6479  augmented_seed42=0.5547  baseline_seed42_bnclean=0.4873  augmented_seed42_bnclean=0.4350
+darkness  5  baseline_seed42=0.3142  augmented_seed42=0.2566  baseline_seed42_bnclean=0.1525  augmented_seed42_bnclean=0.1309
+noise     1  baseline_seed42=0.8911  augmented_seed42=0.8831  baseline_seed42_bnclean=0.8748  augmented_seed42_bnclean=0.8809
+noise     2  baseline_seed42=0.6521  augmented_seed42=0.8619  baseline_seed42_bnclean=0.6331  augmented_seed42_bnclean=0.8617
+noise     3  baseline_seed42=0.4114  augmented_seed42=0.8159  baseline_seed42_bnclean=0.3964  augmented_seed42_bnclean=0.8085
+noise     4  baseline_seed42=0.2553  augmented_seed42=0.7629  baseline_seed42_bnclean=0.2443  augmented_seed42_bnclean=0.7540
+noise     5  baseline_seed42=0.1669  augmented_seed42=0.7100  baseline_seed42_bnclean=0.1684  augmented_seed42_bnclean=0.7019
+occlusion 1  baseline_seed42=0.9047  augmented_seed42=0.8525  baseline_seed42_bnclean=0.9023  augmented_seed42_bnclean=0.8519
+occlusion 2  baseline_seed42=0.8259  augmented_seed42=0.8087  baseline_seed42_bnclean=0.8176  augmented_seed42_bnclean=0.8013
+occlusion 3  baseline_seed42=0.6729  augmented_seed42=0.7384  baseline_seed42_bnclean=0.6547  augmented_seed42_bnclean=0.7326
+occlusion 4  baseline_seed42=0.3994  augmented_seed42=0.6085  baseline_seed42_bnclean=0.3777  augmented_seed42_bnclean=0.6008
+occlusion 5  baseline_seed42=0.1888  augmented_seed42=0.4701  baseline_seed42_bnclean=0.1716  augmented_seed42_bnclean=0.4570
+                   model corruption  severity  accuracy  macro_f1
+         baseline_seed42      clean         0  0.956439  0.915330
+        augmented_seed42      clean         0  0.888447  0.783200
+ baseline_seed42_bnclean      clean         0  0.953030  0.909401
+augmented_seed42_bnclean      clean         0  0.884848  0.784217
+         baseline_seed42       blur         1  0.954167  0.913545
+        augmented_seed42       blur         1  0.882765  0.769661
+ baseline_seed42_bnclean       blur         1  0.951515  0.907998
+augmented_seed42_bnclean       blur         1  0.882576  0.778470
+         baseline_seed42       blur         2  0.924432  0.869960
+        augmented_seed42       blur         2  0.855492  0.729504
+ baseline_seed42_bnclean       blur         2  0.929545  0.872160
+augmented_seed42_bnclean       blur         2  0.860038  0.730860
+         baseline_seed42       blur         3  0.848106  0.732144
+        augmented_seed42       blur         3  0.776894  0.642735
+ baseline_seed42_bnclean       blur         3  0.865152  0.752335
+augmented_seed42_bnclean       blur         3  0.805492  0.672182
+         baseline_seed42       blur         4  0.725000  0.593687
+        augmented_seed42       blur         4  0.685795  0.541102
+ baseline_seed42_bnclean       blur         4  0.759659  0.623814
+augmented_seed42_bnclean       blur         4  0.715720  0.566241
+         baseline_seed42       blur         5  0.456061  0.342181
+        augmented_seed42       blur         5  0.516667  0.365306
+ baseline_seed42_bnclean       blur         5  0.504545  0.403810
+augmented_seed42_bnclean       blur         5  0.546591  0.403502
+         baseline_seed42   darkness         1  0.954356  0.911592
+        augmented_seed42   darkness         1  0.880871  0.776235
+ baseline_seed42_bnclean   darkness         1  0.930682  0.881988
+augmented_seed42_bnclean   darkness         1  0.857386  0.762048
+         baseline_seed42   darkness         2  0.914962  0.851058
+        augmented_seed42   darkness         2  0.827841  0.704147
+ baseline_seed42_bnclean   darkness         2  0.868561  0.790044
+augmented_seed42_bnclean   darkness         2  0.774432  0.654210
+         baseline_seed42   darkness         3  0.848106  0.752967
+        augmented_seed42   darkness         3  0.746591  0.606747
+ baseline_seed42_bnclean   darkness         3  0.761553  0.666387
+augmented_seed42_bnclean   darkness         3  0.654167  0.530988
+         baseline_seed42   darkness         4  0.647917  0.524929
+        augmented_seed42   darkness         4  0.554735  0.440711
+ baseline_seed42_bnclean   darkness         4  0.487311  0.410734
+augmented_seed42_bnclean   darkness         4  0.435038  0.356193
+         baseline_seed42   darkness         5  0.314205  0.253712
+        augmented_seed42   darkness         5  0.256629  0.188232
+ baseline_seed42_bnclean   darkness         5  0.152462  0.116673
+augmented_seed42_bnclean   darkness         5  0.130871  0.085174
+         baseline_seed42      noise         1  0.891098  0.825195
+        augmented_seed42      noise         1  0.883144  0.772734
+ baseline_seed42_bnclean      noise         1  0.874811  0.809995
+augmented_seed42_bnclean      noise         1  0.880871  0.780770
+         baseline_seed42      noise         2  0.652083  0.570312
+        augmented_seed42      noise         2  0.861932  0.745487
+ baseline_seed42_bnclean      noise         2  0.633144  0.546163
+augmented_seed42_bnclean      noise         2  0.861742  0.756251
+         baseline_seed42      noise         3  0.411364  0.327813
+        augmented_seed42      noise         3  0.815909  0.694988
+ baseline_seed42_bnclean      noise         3  0.396402  0.318872
+augmented_seed42_bnclean      noise         3  0.808523  0.696889
+         baseline_seed42      noise         4  0.255303  0.194877
+        augmented_seed42      noise         4  0.762879  0.632424
+ baseline_seed42_bnclean      noise         4  0.244318  0.187739
+augmented_seed42_bnclean      noise         4  0.753977  0.637161
+         baseline_seed42      noise         5  0.166856  0.119968
+        augmented_seed42      noise         5  0.710038  0.587150
+ baseline_seed42_bnclean      noise         5  0.168371  0.121331
+augmented_seed42_bnclean      noise         5  0.701894  0.586452
+         baseline_seed42  occlusion         1  0.904735  0.849251
+        augmented_seed42  occlusion         1  0.852462  0.735777
+ baseline_seed42_bnclean  occlusion         1  0.902273  0.850894
+augmented_seed42_bnclean  occlusion         1  0.851894  0.743717
+         baseline_seed42  occlusion         2  0.825947  0.755754
+        augmented_seed42  occlusion         2  0.808712  0.687138
+ baseline_seed42_bnclean  occlusion         2  0.817614  0.754058
+augmented_seed42_bnclean  occlusion         2  0.801326  0.691053
+         baseline_seed42  occlusion         3  0.672917  0.623218
+        augmented_seed42  occlusion         3  0.738447  0.614173
+ baseline_seed42_bnclean  occlusion         3  0.654735  0.605143
+augmented_seed42_bnclean  occlusion         3  0.732576  0.620332
+         baseline_seed42  occlusion         4  0.399432  0.383922
+        augmented_seed42  occlusion         4  0.608523  0.493272
+ baseline_seed42_bnclean  occlusion         4  0.377652  0.369671
+augmented_seed42_bnclean  occlusion         4  0.600758  0.488323
+         baseline_seed42  occlusion         5  0.188826  0.158120
+        augmented_seed42  occlusion         5  0.470076  0.347828
+ baseline_seed42_bnclean  occlusion         5  0.171591  0.150884
+augmented_seed42_bnclean  occlusion         5  0.457008  0.345858

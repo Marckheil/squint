@@ -32,6 +32,9 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 | 24 | 6 | Multiple comparisons | verdicts only on the 3 headline metrics | done |
 | 25 | 2 | Stage 2 gate below 95% | debug, then label smoothing 0.1 for both models | done |
 | 26 | 6 | Test evaluation crashed (out of memory) | chunk corruption generation, rerun identically | done |
+| 27 | follow-up | F1: is BatchNorm the cause of the clean cost? | recompute BN stats on clean train images | done: no |
+| 28 | follow-up | F2: gentler fix | train strengths over severities 1-3 only | done |
+| 29 | follow-up | F3: test CIs over pseudo-tracks | cluster near-duplicate test frames, bootstrap clusters | done |
 
 ---
 
@@ -124,7 +127,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** with p=0.5, apply one of the 2 chosen corruptions at a random strength.
 - **Why:** half of training stays clean; the 2 untargeted corruptions stay unseen, to check transfer.
 - **Rejected:** corrupting every image; training on all 4 corruptions.
-- **Result (validation, seed 42):** `augmented_seed42` best clean val accuracy **88.8%** (epoch 24) vs 95.6% for the baseline: **-6.8 points clean**. Mean val accuracy over severities 1-5: noise 47.5% -> 80.7% (**+33.1**), occlusion 59.8% -> 69.6% (**+9.7**); unseen corruptions got worse: darkness 73.6% -> 65.3% (-8.3), blur 78.2% -> 74.4% (-3.8). At the extremes: noise 5 16.7% -> 71.0%, occlusion 5 18.9% -> 47.0% (`results/val_accuracy_baseline_seed42_augmented_seed42.csv`). Final train accuracy (half the images corrupted) only 91.4% vs 99.5%, and val accuracy was nearly flat over the last 5 epochs (88.5-88.8%) (`results/augmented_seed42_history.csv`): the small model trades clean accuracy for robustness rather than being clearly undertrained. Likely contributor (hypothesis, not tested): BatchNorm running statistics are averaged over clean and heavily corrupted batches. Decision after seeing val: keep the fix exactly as designed (no second tuning round); train seeds 43 and 44 for both models before the test evaluation (decision 15).
+- **Result (validation, seed 42):** `augmented_seed42` best clean val accuracy **88.8%** (epoch 24) vs 95.6% for the baseline: **-6.8 points clean**. Mean val accuracy over severities 1-5: noise 47.5% -> 80.7% (**+33.1**), occlusion 59.8% -> 69.6% (**+9.7**); unseen corruptions got worse: darkness 73.6% -> 65.3% (-8.3), blur 78.2% -> 74.4% (-3.8). At the extremes: noise 5 16.7% -> 71.0%, occlusion 5 18.9% -> 47.0% (`results/val_accuracy_baseline_seed42_augmented_seed42.csv`). Final train accuracy (half the images corrupted) only 91.4% vs 99.5%, and val accuracy was nearly flat over the last 5 epochs (88.5-88.8%) (`results/augmented_seed42_history.csv`): the small model trades clean accuracy for robustness rather than being clearly undertrained. Hypothesis at the time: BatchNorm running statistics averaged over clean and heavily corrupted batches. Later tested and rejected (decision 27). Decision after seeing val: keep the fix exactly as designed (no second tuning round); train seeds 43 and 44 for both models before the test evaluation (decision 15).
 - **Result (test, all 3 seeds):** headline verdicts identical on every seed. Clean: **loss**, -5.7 points on average (seed range -5.0 to -6.6). Noise mean sev 1-5: **gain**, +34.0 (+32.4 to +35.7). Occlusion mean sev 1-5: **gain**, +11.4 (+11.1 to +12.0). Seed 42: clean 94.50% -> 87.89% (-6.61, CI [-7.09, -6.13]); noise mean 45.62% -> 79.60% (+33.98, CI [+33.40, +34.60]); occlusion mean 58.16% -> 69.21% (+11.05, CI [+10.62, +11.50]). Unseen corruptions (exploratory): darkness -6.4 points on average, blur -2.7. Clean macro-F1 dropped more than accuracy (seed 42: 0.922 -> 0.809), so the clean cost falls harder on some classes. Sources: `results/test_bootstrap_baseline_seed4{2,3,4}_augmented_seed4{2,3,4}.csv`, `results/test_seed_summary.csv`, `results/test_accuracy_all_seeds.csv`.
 
 ### 14. Statistics
@@ -132,7 +135,7 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Choice:** paired bootstrap, 1,000 resamples, 95% CI on (augmented minus baseline).
 - **Why:** both models see the same images, so test the difference directly.
 - **Rejected:** checking whether two separate CIs overlap.
-- **Result:** sanity test passes (a model against itself gives exactly 0). On test, the 95% CI half-width of a headline difference is about 0.3-0.6 points, while the same difference varies by up to 1.6 points across seeds (clean: -5.0 to -6.6) (`results/test_seed_summary.csv`). So the bootstrap captures test-sampling noise but understates total uncertainty; training randomness and correlated test frames (decision 25) are not in it. The headline verdicts do not depend on this: every gain/loss is far from 0 on every seed.
+- **Result:** sanity test passes (a model against itself gives exactly 0). On test, the 95% CI half-width of a headline difference is about 0.3-0.6 points, while the same difference varies by up to 1.6 points across seeds (clean: -5.0 to -6.6) (`results/test_seed_summary.csv`). So the bootstrap captures test-sampling noise but understates total uncertainty; training randomness and correlated test frames (decision 25) are not in it. Decision 29 later quantified the correlated-frames part: pseudo-track CIs on test are 3-8x wider. The headline verdicts do not depend on this: every gain/loss is far from 0 on every seed.
 
 ### 15. Seeds
 - **Stage:** 2
@@ -222,3 +225,35 @@ Rules: a **Result** is filled only from a saved file in `results/`, never from e
 - **Why:** memory only; the corrupted images are unchanged. Verified: the chunked version reproduces the saved val predictions exactly for blur 5, noise 3 and occlusion 4, and the rerun's clean test accuracies match the killed run's printout for all 6 models (`results/test_eval_attempt1_killed_log.txt` vs `results/test_eval_log.txt`).
 - **Rejected:** treating the partial run as final (incomplete); changing anything else.
 - **Result:** no model, setting or choice changed between the two runs; models were already frozen in commit `c6523f9`.
+
+---
+
+## Follow-up experiments (exploratory)
+
+Run after the Stage 6 test evaluation, so test numbers below are exploratory, not pre-registered.
+Every follow-up was also run on validation, and each conclusion below holds on validation alone.
+CIs here resample groups of near-duplicate frames: true tracks on validation, pseudo-tracks on test
+(decision 29). Sources: `results/followups/f12_{val,test}_summary.csv` (mean over seeds 42-44;
+CI columns are the widest bounds across seeds), `results/followups/f12_{val,test}_comparisons.csv`
+(per seed), `results/test_accuracy_followups.csv`.
+
+### 27. F1: is BatchNorm the cause of the clean cost? (new)
+- **Stage:** follow-up
+- **Choice:** recompute every BatchNorm layer's running mean/variance on the clean, unaugmented training images (`src/bn_recalibrate.py`), weights unchanged (asserted). Control: the same procedure on the baseline.
+- **Why:** decision 13 guessed that BN statistics averaged over clean and noisy batches caused part of the 5-7 point clean cost. If so, clean-only statistics should recover clean accuracy.
+- **Rejected:** separate BN layers for clean and corrupted inputs (bigger change, more time).
+- **Result:** **hypothesis rejected.** Clean accuracy did not recover: val 88.88% -> 88.59% (-0.29, widest CI [-1.40, +0.61]); test 88.21% -> 87.22% (-0.98). Robustness fell slightly (test noise mean -1.6, occlusion mean -1.5). The control behaved the same way (baseline clean -0.70 on test), and both models lost about 6-8 points on darkness, so recalibrating on unaugmented images mostly hurts; it does not fix anything. The clean cost lives in the learned weights, not in the BN statistics.
+
+### 28. F2: gentler fix, severities 1-3 only (new)
+- **Stage:** follow-up
+- **Choice:** same as decision 13, but training strengths drawn from the severity 1-3 range only (noise std 0.02-0.10, occlusion area 0.05-0.15), `augment.train_max_severity: 3`. Seeds 42-44, everything else identical. Models `augmentedsev3_seed{42,43,44}`.
+- **Why:** the full fix cost 5-7 clean points; training on the extreme severities may be what costs clean accuracy.
+- **Rejected:** lowering p (would also cut exposure at mild severities).
+- **Result:** a better trade-off. Test, mean over 3 seeds, vs baseline: clean **-2.4** points (vs -5.7 for the full fix), noise mean **+34.6** (vs +34.0), occlusion mean **+12.0** (vs +11.4); unseen darkness -3.3 (vs -6.4), blur -0.3 (vs -2.7). Directly vs the full fix: clean +3.3 (widest CI [+2.07, +4.61]), darkness +3.1, blur +2.3, noise and occlusion means within about 1 point (CIs include 0 on at least one seed). Clean macro-F1 0.867 vs 0.812 (baseline 0.906). Cost: slightly worse at the extreme severities it never trained on (noise 5: 65.9% vs 69.7%; occlusion 5: 42.0% vs 46.7%). Validation shows the same pattern (clean -2.5 vs baseline, +3.95 vs full fix), so this choice could have been made on validation before Stage 6. Figure: `results/figures/followup_f2_test_severity_seed42.png`.
+
+### 29. F3: test CIs over pseudo-tracks (new)
+- **Stage:** follow-up
+- **Choice:** group test images of the same class into pseudo-tracks by average-linkage clustering on 8x8-pooled pixels, then bootstrap whole groups (`src/cluster_bootstrap.py`, `cluster_paired_bootstrap` in `src/stats.py`). The setting was chosen on **validation**, where true tracks are known, with a fixed rule: the smallest threshold whose CI widths are at least the true-track widths on all 3 headline metrics. Chosen: pool 8, threshold 2.0 (301 groups for 176 true val tracks).
+- **Why:** test has no track ids, but its frames come in near-duplicate runs, so image-level CIs are too narrow (decision 25).
+- **Rejected:** CNN embeddings as features (class-driven, would merge different signs of one class); a fixed number of clusters.
+- **Result:** on validation, image-level CIs were 3-5x narrower than true-track CIs (clean 1.50 vs 4.39 points wide; noise mean 1.77 vs 8.41; occlusion mean 1.44 vs 5.35); clustering recovers tracks only partly (adjusted Rand index 0.47) but gives widths at or above the true-track ones (`results/followups/f3_val_calibration.csv`). On test (563 pseudo-tracks), headline CIs became **3-8x wider**, and **every headline verdict still holds on all 3 seeds**. Seed 42: clean -6.61, CI [-8.23, -5.07] (was [-7.09, -6.13]); noise mean +33.98, [+29.37, +38.35] (was [+33.40, +34.60]); occlusion mean +11.05, [+8.15, +13.79] (was [+10.62, +11.50]) (`results/followups/f3_test_pseudo_track_cis.csv`). Caveat: the rule was conservative on validation; on test the true track count is unknown, so how conservative it is there cannot be checked.

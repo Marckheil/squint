@@ -21,6 +21,24 @@ def paired_bootstrap(score_a, score_b, n_resamples=1000, seed=0):
     return float(per_image_diff.mean()), float(low), float(high)
 
 
+def cluster_paired_bootstrap(score_a, score_b, groups, n_resamples=1000, seed=0):
+    """Like paired_bootstrap, but resamples whole groups (e.g. tracks: frames of one sign).
+
+    Images in one group are near-duplicates, so they are not independent evidence. Each
+    resample draws groups with replacement and takes the mean per-image difference over
+    all images in the drawn groups. Returns (observed difference, 2.5th, 97.5th percentile).
+    """
+    diff = np.asarray(score_b, dtype=float) - np.asarray(score_a, dtype=float)
+    _, group_idx = np.unique(np.asarray(groups), return_inverse=True)
+    sums = np.bincount(group_idx, weights=diff)
+    counts = np.bincount(group_idx).astype(float)
+    rng = np.random.default_rng(seed)
+    pick = rng.integers(0, len(sums), size=(n_resamples, len(sums)))
+    boot = sums[pick].sum(axis=1) / counts[pick].sum(axis=1)
+    low, high = np.percentile(boot, [2.5, 97.5])
+    return float(diff.mean()), float(low), float(high)
+
+
 def verdict(low, high):
     if low > 0:
         return "gain"

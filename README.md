@@ -58,9 +58,40 @@ Full write-up: [results/diagnosis.md](results/diagnosis.md). All choices were ma
 
 ![One sign under every corruption](results/figures/corruption_examples.png)
 
+## Follow-up experiments (exploratory)
+
+Run after the test set had been used, so these numbers are exploratory; each conclusion also holds on
+validation alone. Details: [docs/DECISIONS.md](docs/DECISIONS.md), decisions 27-29.
+
+**F1. Is BatchNorm the cause of the clean cost? No.** Recomputing the augmented model's BatchNorm
+statistics on clean images (weights unchanged) did not recover clean accuracy (test 88.2% -> 87.2%,
+mean of 3 seeds), so the cost is in the learned weights.
+
+**F2. A gentler fix is a better trade-off.** Training on severities 1-3 only, instead of 1-5:
+
+| Test, mean of 3 seeds, vs baseline | Full fix (sev 1-5) | Gentler fix (sev 1-3) |
+|---|---|---|
+| Clean | -5.7 | **-2.4** |
+| Noise, mean sev 1-5 | +34.0 | +34.6 |
+| Occlusion, mean sev 1-5 | +11.4 | +12.0 |
+| Darkness (unseen) | -6.4 | -3.3 |
+| Blur (unseen) | -2.7 | -0.3 |
+
+Same average robustness at less than half the clean cost. The price: slightly lower accuracy at the
+extreme severities it never trained on (noise 5: 65.9% vs 69.7%). Validation shows the same pattern,
+so this is the fix I would choose next time.
+
+![Gentler fix vs full fix](results/figures/followup_f2_test_severity_seed42.png)
+
+**F3. Honest confidence intervals.** Test images have no track ids, so I grouped near-identical frames
+into pseudo-tracks by clustering pixels, with the setting calibrated on validation (where true tracks
+are known) to give intervals at least as wide as true tracks. Resampling pseudo-tracks makes the
+headline CIs 3-8x wider: for seed 42, noise +33.98 goes from [+33.40, +34.60] to [+29.37, +38.35] and
+clean -6.61 from [-7.09, -6.13] to [-8.23, -5.07]. Every headline verdict still holds on all 3 seeds.
+
 ## Design decisions
 
-Every decision, its alternatives, and its measured result: [docs/DECISIONS.md](docs/DECISIONS.md) (26 entries).
+Every decision, its alternatives, and its measured result: [docs/DECISIONS.md](docs/DECISIONS.md) (29 entries).
 
 - **Split by track, not by image.** Each GTSRB track is 30 frames of the same physical sign. A random
   image split would put near-duplicates in train and val and inflate val accuracy. 712 train / 176 val
@@ -87,11 +118,11 @@ Every decision, its alternatives, and its measured result: [docs/DECISIONS.md](d
   rain).
 - **Trained and tested on the same corruption types.** The gains are on the corruptions the model
   trained on; the 2 unseen ones got worse.
-- **The CIs are too narrow.** Test images come in runs of frames from the same physical sign, and the
-  bootstrap treats them as independent. On validation, where track ids exist, resampling tracks instead
-  of images made an interval about 3x wider. Seeds tell the same story: the clean-accuracy difference
-  moves 1.6 points across seeds, while one bootstrap CI is only about +/-0.5 wide. The headline
-  verdicts survive this, because every effect is far from 0 on every seed.
+- **The headline CIs are too narrow.** Test images come in runs of frames from the same physical sign,
+  and the image-level bootstrap treats them as independent. On validation, true-track CIs were 3-5x
+  wider than image-level ones; on test, pseudo-track CIs are 3-8x wider (follow-up F3). Seeds tell the
+  same story: the clean difference moves 1.6 points across seeds. The verdicts survive all of this.
+  Pseudo-tracks only approximate the true tracks (adjusted Rand index 0.47 on validation).
 - **One dataset, one small model, 3 seeds.** A larger model might pay a smaller clean cost.
 - **Selection on validation.** The label-smoothing tuning and the choice of corruptions used validation,
   so validation numbers are slightly optimistic; test numbers are not affected.
@@ -129,6 +160,14 @@ python -m src.evaluate --split test --final --tag all_seeds --models \
 for s in 42 43 44; do python -m src.stats --split test --baseline baseline_seed$s --augmented augmented_seed$s --pred-tag all_seeds; done
 python -m src.stats --split test --seed-summary 42 43 44
 
+# Follow-ups (exploratory): BatchNorm recalibration, gentler fix, pseudo-track CIs
+python -m src.bn_recalibrate --models baseline_seed42 augmented_seed42 baseline_seed43 augmented_seed43 baseline_seed44 augmented_seed44
+for s in 42 43 44; do python -m src.train --mode augmented --seed $s --run-name augmentedsev3_seed$s --set augment.train_max_severity=3; done
+python -m src.evaluate --split val --tag followups --models $(for s in 42 43 44; do echo baseline_seed$s augmented_seed$s augmentedsev3_seed$s baseline_seed${s}_bnclean augmented_seed${s}_bnclean; done)
+python -m src.evaluate --split test --final --tag followups --models $(for s in 42 43 44; do echo baseline_seed$s augmented_seed$s augmentedsev3_seed$s baseline_seed${s}_bnclean augmented_seed${s}_bnclean; done)
+python -m src.cluster_bootstrap
+python -m src.followups
+
 # Sanity tests: no track overlap, parameter count, corruption range and determinism, bootstrap self-check
 python -m pytest tests -q
 ```
@@ -146,7 +185,10 @@ src/train.py           training loop (--mode baseline|augmented, --seed)
 src/corruptions.py     blur, darkness, noise, occlusion
 src/evaluate.py        clean + 20 corrupted conditions, per-image predictions
 src/diagnose.py        validation diagnosis
-src/stats.py           paired bootstrap and seed summary
+src/stats.py           paired bootstrap (image- and group-level) and seed summary
+src/bn_recalibrate.py  follow-up F1
+src/cluster_bootstrap.py  follow-up F3: pseudo-tracks
+src/followups.py       follow-up F1/F2 comparison tables
 src/plots.py           figures
 tests/test_sanity.py   sanity tests
 docs/DECISIONS.md      decision log with measured results

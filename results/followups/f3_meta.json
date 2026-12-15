@@ -1,0 +1,7 @@
+{
+  "pool": 8,
+  "threshold": 2.0,
+  "test_pseudo_tracks": 563,
+  "test_images": 12630,
+  "rule": "smallest threshold with CI widths >= true-track widths on all 3 headline metrics, on validation"
+}

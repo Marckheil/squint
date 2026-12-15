@@ -69,3 +69,16 @@ def test_bootstrap_of_model_against_itself_is_zero():
     correct = np.random.default_rng(0).integers(0, 2, 500)
     diff, low, high = paired_bootstrap(correct, correct, n_resamples=200)
     assert diff == 0 and low == 0 and high == 0
+
+
+def test_cluster_bootstrap_self_zero_and_wider_than_images():
+    from src.stats import cluster_paired_bootstrap
+    rng = np.random.default_rng(0)
+    groups = np.repeat(np.arange(50), 20)           # 50 "tracks" of 20 near-copies
+    track_effect = rng.integers(0, 2, 50)           # each track all right or all wrong
+    a = np.repeat(track_effect, 20).astype(float)
+    b = np.repeat(rng.integers(0, 2, 50), 20).astype(float)
+    assert cluster_paired_bootstrap(a, a, groups, 200) == (0.0, 0.0, 0.0)
+    _, lo_i, hi_i = paired_bootstrap(a, b, 500)
+    _, lo_c, hi_c = cluster_paired_bootstrap(a, b, groups, 500)
+    assert (hi_c - lo_c) > 2 * (hi_i - lo_i)        # correlated copies: image CI far too narrow

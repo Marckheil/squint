@@ -82,9 +82,10 @@ def corrupt_set(images_chw_uint8, name, severity, severity_table):
 
 # ---------------------------------------------------------------- training
 
-def training_ranges(severity_table):
-    """(low, high) parameter range covering severities 1..5 for each corruption."""
-    return {name: (min(vals), max(vals)) for name, vals in severity_table.items()}
+def training_ranges(severity_table, max_severity=5):
+    """(low, high) parameter range covering severities 1..max_severity for each corruption."""
+    return {name: (min(vals[:max_severity]), max(vals[:max_severity]))
+            for name, vals in severity_table.items()}
 
 
 def random_training_corruption(x, names, ranges):

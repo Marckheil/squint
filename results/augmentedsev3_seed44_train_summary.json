@@ -1,0 +1,31 @@
+{
+  "run": "augmentedsev3_seed44",
+  "best_epoch": 25,
+  "best_val_acc": 0.9321969696969697,
+  "final_train_acc": 0.9652153558052434,
+  "mean_seconds_per_epoch": 9.91975842475891,
+  "device": "mps",
+  "train_cfg": {
+    "epochs": 25,
+    "batch_size": 128,
+    "lr": 0.001,
+    "dropout": 0.5,
+    "weight_decay": 0.0,
+    "label_smoothing": 0.1,
+    "num_workers": 0
+  },
+  "augment_cfg": {
+    "rotate_deg": 10,
+    "translate": 0.1,
+    "scale": [
+      0.9,
+      1.1
+    ],
+    "corrupt_prob": 0.5,
+    "train_max_severity": 3,
+    "corruptions": [
+      "noise",
+      "occlusion"
+    ]
+  }
+}

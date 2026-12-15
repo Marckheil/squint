@@ -85,7 +85,8 @@ def main():
     train_loader = make_loader(
         d["train_x"], d["train_y"], d["mean"], d["std"], cfg["train"]["batch_size"],
         train=True, augment_cfg=augment_cfg,
-        corruption_ranges=corruptions.training_ranges(cfg["corruptions"]),
+        corruption_ranges=corruptions.training_ranges(
+            cfg["corruptions"], augment_cfg.get("train_max_severity", 5)),
         seed=seed, num_workers=cfg["train"]["num_workers"])
     val_loader = make_loader(d["val_x"], d["val_y"], d["mean"], d["std"],
                              batch_size=512)
@@ -101,7 +102,7 @@ def main():
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
     print(f"{run_name}: device={device}, train={len(d['train_y'])}, val={len(d['val_y'])}, "
-          f"epochs={epochs}, targeted corruptions={augment_cfg['corruptions']}, train cfg={cfg['train']}")
+          f"epochs={epochs}, targeted corruptions={augment_cfg['corruptions']}, train cfg={cfg['train']}, augment cfg={augment_cfg}")
     history, best_acc = [], -1.0
     for epoch in range(1, epochs + 1):
         start = time.time()
@@ -118,7 +119,8 @@ def main():
             torch.save({"state_dict": model.state_dict(), "epoch": epoch, "val_acc": val_acc,
                         "mode": args.mode, "seed": seed,
                         "corruptions": augment_cfg["corruptions"],
-                        "mean": d["mean"], "std": d["std"], "train_cfg": cfg["train"]},
+                        "mean": d["mean"], "std": d["std"], "train_cfg": cfg["train"],
+                        "augment_cfg": augment_cfg},
                        ckpt_dir / f"{run_name}.pt")
             saved = "  *saved"
         print(f"epoch {epoch:2d}  lr {lr:.5f}  train loss {train_loss:.4f} acc {train_acc:.4f}  "
@@ -131,7 +133,7 @@ def main():
                "best_val_acc": float(best["val_acc"]),
                "final_train_acc": float(hist["train_acc"].iloc[-1]),
                "mean_seconds_per_epoch": float(hist["seconds"].mean()),
-               "device": str(device), "train_cfg": cfg["train"]}
+               "device": str(device), "train_cfg": cfg["train"], "augment_cfg": augment_cfg}
     with open(results / f"{run_name}_train_summary.json", "w") as f:
         json.dump(summary, f, indent=2)
     plots.training_curves(hist, Path(cfg["paths"]["figures"]) / f"{run_name}_curves.png",
