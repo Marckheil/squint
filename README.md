@@ -207,6 +207,7 @@ src/followups.py       follow-up F1/F2 comparison tables
 src/demo.py            demo core: sample images, predictions, render() for app and GIF
 src/make_gif.py        README GIF from render()
 app.py                 interactive demo (Gradio)
+src/build_space.py     copies the demo's files into a Hugging Face Space
 demo/samples.npz       fixed random sample of 60 test images
 src/plots.py           figures
 tests/test_sanity.py   sanity tests
